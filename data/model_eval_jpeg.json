@@ -1,0 +1,29 @@
+{
+  "reference": "out/models/rock_medium.usdz",
+  "models": [
+    {
+      "path": "out/models/rock36_jpeg_medium.usdz",
+      "triangles": 50000,
+      "vertices": 25002,
+      "bbox_raw": [
+        0.4281228782988176,
+        0.25798438617097696,
+        0.16304293314852045
+      ],
+      "bbox_sorted_desc": [
+        0.4281228782988176,
+        0.25798438617097696,
+        0.16304293314852045
+      ],
+      "diag_raw": 0.525764339300939,
+      "extent_ratio_vs_ref": [
+        1.9440820050175893,
+        1.935442161824061,
+        1.9288999174027333
+      ],
+      "proportion_error_pct": 0.15491551801889253,
+      "chamfer_norm": 0.005829865321095144,
+      "chamfer_pct_diag": 0.5829865321095143
+    }
+  ]
+}

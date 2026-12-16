@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhantomScan 3D — Defence Cheat Sheet</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:#101820;font-size:7.55pt;line-height:1.32;}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #101820;padding-bottom:5px;margin-bottom:8px;}
+  .brand{font-family:"IBM Plex Mono",Menlo,monospace;font-weight:800;letter-spacing:.11em;font-size:13.2pt;}
+  .brand span{color:#E86833;}
+  .meta{font-family:"IBM Plex Mono",Menlo,monospace;font-size:7.2pt;text-align:right;line-height:1.5;color:#4b5158;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  h2{font-size:9pt;margin:0 0 4px;padding-bottom:2px;border-bottom:1px solid #101820;font-weight:750;}
+  p{margin:0 0 4px;}
+  .mono{font-family:"IBM Plex Mono",Menlo,monospace;}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;}
+  .b{border:1px solid #D8D2C6;background:#F2EDE2;padding:5px 6px;}
+  .b small{display:block;font-family:"IBM Plex Mono",Menlo,monospace;font-size:6.2pt;letter-spacing:.07em;text-transform:uppercase;color:#5f666e;}
+  .b b{font-family:"IBM Plex Mono",Menlo,monospace;font-size:11.5pt;line-height:1.15;}
+  table{width:100%;border-collapse:collapse;font-size:6.9pt;margin-bottom:4px;}
+  td,th{border-bottom:1px solid #D8D2C6;padding:2.4px 3px;text-align:left;vertical-align:top;}
+  th{font-family:"IBM Plex Mono",Menlo,monospace;font-size:6.4pt;text-transform:uppercase;letter-spacing:.05em;}
+  td.n,th.n{text-align:right;font-family:"IBM Plex Mono",Menlo,monospace;}
+  ul{margin:0 0 5px 13px;padding:0;} li{margin-bottom:2.5px;}
+  .box{border-left:3px solid #E86833;background:#F2EDE2;padding:5px 7px;margin-bottom:6px;} .box b{font-weight:700;}
+  .warn{border-left-color:#101820;}
+  .footer{margin-top:6px;border-top:1px solid #D8D2C6;padding-top:4px;font-family:"IBM Plex Mono",Menlo,monospace;font-size:6.4pt;color:#6B7280;}
+  code{font-family:"IBM Plex Mono",Menlo,monospace;font-size:7pt;background:#EFEAE0;padding:0 2px;}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><div class="brand">PHANTOM<span>SCAN</span> 3D · DEFENCE CHEAT SHEET</div></div>
+  <div class="meta">Murod Olimjonov · 230782 · CS1-23<br>4-COV-10-413 · 17 Dec 2026</div>
+</div>
+<div class="grid">
+  <div>
+    <h2>THE ONE-LINER</h2>
+    <div class="box"><b>No LiDAR. The iPhone captures 36 overlapping photos; Apple Object Capture on the Mac builds a textured 3D mesh; the browser and the phone both let you orbit it. On a real 36-photo rock set, 24 photos are within 0.60% of diagonal Chamfer of the 36-photo reference; 12 photos double the gap; removing depth keeps shape but loses absolute scale by 1.944×, fixed by one ruler measurement.</b></div>
+
+    <h2>NUMBERS TO REMEMBER · ROCK36 REAL PHOTOS</h2>
+    <div class="big">
+      <div class="b"><small>12 photos · medium</small><b>1.29% · 71.0 s · 29.1 MB</b></div>
+      <div class="b"><small>24 photos · medium</small><b>0.60% · 80.7 s · 31.5 MB</b></div>
+      <div class="b"><small>36 photos · medium (ref)</small><b>0.00% · 92.1 s · 31.4 MB</b></div>
+      <div class="b"><small>36 photos · full</small><b>0.59% · 100k tris · 72.8 MB</b></div>
+      <div class="b"><small>JPEG, no depth · 36</small><b>0.58% Chamfer · 1.944× scale</b></div>
+      <div class="b"><small>JPEG + measured 0.220 m</small><b>0.220×0.133×0.084 m</b></div>
+    </div>
+    <table>
+      <tr><th>Model</th><th class="n">Photos</th><th class="n">Time</th><th class="n">USDZ</th><th class="n">Tris</th><th class="n">Chamfer</th></tr>
+      <tr><td>rock12_medium</td><td class="n">12</td><td class="n">71.0 s</td><td class="n">29.1 MB</td><td class="n">50k</td><td class="n">1.29%</td></tr>
+      <tr><td>rock24_medium</td><td class="n">24</td><td class="n">80.7 s</td><td class="n">31.5 MB</td><td class="n">50k</td><td class="n">0.60%</td></tr>
+      <tr><td>rock_medium (ref)</td><td class="n">36</td><td class="n">92.1 s</td><td class="n">31.4 MB</td><td class="n">50k</td><td class="n">0.00%</td></tr>
+      <tr><td>rock_full</td><td class="n">36</td><td class="n">n/m</td><td class="n">72.8 MB</td><td class="n">100k</td><td class="n">0.59%</td></tr>
+      <tr><td>rock36_jpeg (no depth)</td><td class="n">36</td><td class="n">83.1 s</td><td class="n">31.9 MB</td><td class="n">50k</td><td class="n">0.58%</td></tr>
+    </table>
+    <p class="mono" style="font-size:6.7pt;color:#5f666e">Chamfer = 6,000 area-weighted surface points, centred + divided by bbox diagonal, symmetric mean nearest-neighbour distance (% diag). Extent error 0.13–0.16%. Reference = 36-photo medium. Rock36 HEICs: iPhone 12 Pro Max, embedded depth. Full runtime not timed precisely.</p>
+
+    <h2>METRICS / DEFINITIONS</h2>
+    <ul>
+      <li><b>Chamfer:</b> shape distance after scale normalisation; 1.29% diag ≈ 2.1× the 0.60% gap of 24 photos.</li>
+      <li><b>Extent error:</b> sorted diagonal-normalised bbox extents difference, %. Gross proportions only.</li>
+      <li><b>Scale test:</b> HEIC+depth bbox 0.2202×0.1333×0.0845; JPEG 0.4281×0.2580×0.1630 (1.944×); rescaled 0.2200×0.1329×0.0845.</li>
+      <li><b>Budgets:</b> medium 50k tris / 2 PNG textures; full 100k / 3 PNG; USDZ 31.4→72.8 MB (+132%).</li>
+    </ul>
+  </div>
+
+  <div>
+    <h2>GAP IN ONE BREATH</h2>
+    <div class="box warn"><b>Apple on-device Object Capture requires LiDAR (iPhone 12 Pro / iPad Pro 2021+); macOS reconstruction works from photos. weScan's 3.0 cm "Video, no LiDAR depth" claim was tested with camera tracking from LiDAR iPhones; its footnote says non-LiDAR phones were not tested.</b> Rashid 2026 runs MoGe-2 on non-LiDAR iPhones: dense depth fast, 9.0% median frame-to-frame scale drift.</div>
+
+    <h2>PIPELINE · 4 STEPS</h2>
+    <table>
+      <tr><th>Step</th><th>What happens</th></tr>
+      <tr><td><b>01 Phone</b></td><td>AVFoundation auto-photo. OBJECT: 36 JPEG / 0.68 s ≈ 24.5 s. ROOM: 48 JPEG / 0.85 s ≈ 40.8 s. Saved to <code>Documents/captures3d/&lt;id&gt;/images</code> + <code>capture.json</code>.</td></tr>
+      <tr><td><b>02 Mac</b></td><td><code>bin/phantommesh images out.usdz medium</code> wraps RealityKit <code>PhotogrammetrySession</code> (Apple Object Capture). Medium ≈ 50k tris; full ≈ 100k.</td></tr>
+      <tr><td><b>03 Convert</b></td><td>Blender headless <code>usdz_to_glb.py</code>: USDZ → GLB; optional 4th arg longest dimension in metres rescales JPEG captures to metric.</td></tr>
+      <tr><td><b>04 View</b></td><td>Browser <code>web/viewer.html</code> (model-viewer 4.1): orbit, zoom, wireframe, auto-rotate, switch 12/24/36/full. Phone Models tab: SceneKit orbit viewer + wireframe + auto-rotate + AR Quick Look.</td></tr>
+    </table>
+
+    <h2>TOOLS: WHO RUNS WHERE</h2>
+    <table>
+      <tr><th>Tool</th><th>What / why (not)</th></tr>
+      <tr><td><b>Apple Object Capture</b></td><td>RealityKit PhotogrammetrySession; iOS on-device needs LiDAR, macOS works from photos. <b>Used for reconstruction.</b></td></tr>
+      <tr><td><b>LingBot-Map / VGGT / DUSt3R</b></td><td>GPU/offline reconstruction; LingBot ~20 FPS at 518×378 on CUDA/FlashInfer, Map 2.0 base weights 4.63 GB CC BY-NC; not phone pipeline.</td></tr>
+      <tr><td><b>COLMAP / Meshroom / ODM</b></td><td>Offline SfM/MVS / aerial photogrammetry; no phone capture/viewer.</td></tr>
+      <tr><td><b>Brush / gsplat / Nerfstudio / SuGaR / 2DGS / SuperSplat</b></td><td>3DGS training/rendering/meshing; radiance representation, not a capture app or metric mesh deliverable.</td></tr>
+      <tr><td><b>MoGe-2</b></td><td>NeurIPS 2025 monocular metric geometry; CoreML ports ~184–200 MB; future depth prior; scale drifts frame to frame.</td></tr>
+    </table>
+
+    <h2>DEMO IN 70 SECONDS</h2>
+    <ul>
+      <li>Browser viewer: drag-orbit the rock, scroll zoom, click <b>WIREFRAME</b>, switch <b>ROCK 24</b> / <b>ROCK 12</b>, back to 36.</li>
+      <li>Phone Models tab: tap <code>rock_medium.usdz</code>; drag-orbit, pinch, WIREFRAME, AR QUICK LOOK.</li>
+      <li>If a morning phone object exists: open that USDZ and say "36 JPEGs from the app, rescaled with a 24 cm ruler measurement."</li>
+      <li>If live fails: say "the outputs are real files; here is the recording" → play backup video.</li>
+    </ul>
+
+    <h2>TRICKY QUESTIONS</h2>
+    <ul>
+      <li><b>"Is this really 3D?"</b> "Yes: 50k-triangle textured mesh in USDZ/GLB, 100k at full; orbit/wireframe in browser and phone, AR Quick Look."</li>
+      <li><b>"Why Mac?"</b> "Apple's on-device Object Capture needs LiDAR; iPhone 17 has none. macOS PhotogrammetrySession works from ordinary photos."</li>
+      <li><b>"Is it metric?"</b> "HEIC reference is metric via embedded depth. JPEG (our non-LiDAR capture) is 1.944× off; one measured longest side fixes it — 0.2200×0.1329×0.0845 m vs 0.2202×0.1333×0.0845 m."</li>
+      <li><b>"What is yours vs Apple's API?"</b> "I built the capture app, CLI wrapper, USDZ→GLB + metric rescale, both viewers, evaluation and ablation."</li>
+      <li><b>"Biggest limit?"</b> "One real object, Mac-side reconstruction, sample HEICs had depth; phone-captured pilot reported separately."</li>
+    </ul>
+  </div>
+</div>
+<div class="footer">PhantomScan 3D v2.0 · repo github.com/m0vs7n3/phantomscan · Full answers docs/DEFENCE_QA.md · Script docs/PITCH_8MIN.md · Tools docs/TOOLS.md · Apple Object Capture engine + our code; no weScan/leftover code used; AI assistance disclosed.</div>
+</body>
+</html>

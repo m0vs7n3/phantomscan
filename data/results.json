@@ -1,0 +1,13 @@
+{
+  "dataset": "Rock36 · Apple Object Capture sample photoset",
+  "source": "Apple Inc., Creating a Photogrammetry Command-Line App sample data (Rock36Images.zip), 36 HEIC, iPhone 12 Pro Max, 3 elevation passes x 12 photos, with embedded depth",
+  "hardware": "Apple Silicon Mac, macOS 27.2.1, Xcode 27.3 RealityKit PhotogrammetrySession; Blender 5.3 for USDZ->GLB",
+  "reference_model": "rock_medium (36 photos, medium detail)",
+  "runs": [
+    {"id":"rock12_medium","photos":12,"format":"HEIC + depth","detail":"medium","runtime_s":70.95,"usdz_bytes":29056282,"glb_bytes":28499664,"triangles":50000,"textures":"2 PNG","chamfer_pct_diag":1.29,"prop_err_pct":0.15,"bbox_m":[0.2266,0.1368,0.0861]},
+    {"id":"rock24_medium","photos":24,"format":"HEIC + depth","detail":"medium","runtime_s":80.73,"usdz_bytes":31464539,"glb_bytes":30920712,"triangles":50000,"textures":"2 PNG","chamfer_pct_diag":0.60,"prop_err_pct":0.13,"bbox_m":[0.2216,0.1336,0.0846]},
+    {"id":"rock_medium","photos":36,"format":"HEIC + depth","detail":"medium","runtime_s":92.08,"usdz_bytes":31397771,"glb_bytes":30831188,"triangles":50000,"textures":"2 PNG","chamfer_pct_diag":0.0,"prop_err_pct":0.0,"bbox_m":[0.2202,0.1333,0.0845]},
+    {"id":"rock_full","photos":36,"format":"HEIC + depth","detail":"full","runtime_s":null,"usdz_bytes":72752993,"glb_bytes":47565584,"triangles":100000,"textures":"3 PNG","chamfer_pct_diag":0.59,"prop_err_pct":0.16,"bbox_m":[0.2207,0.1327,0.0848]},
+    {"id":"rock36_jpeg_medium","photos":36,"format":"JPEG (no depth)","detail":"medium","runtime_s":83.10,"usdz_bytes":31875454,"glb_bytes":31347444,"triangles":50000,"textures":"2 PNG","chamfer_pct_diag":0.58,"prop_err_pct":0.15,"bbox_m":[0.4281,0.2580,0.1630],"scale_ratio_vs_heic":1.944,"note":"After one measured reference length (longest 0.220 m) the GLB rescales to 0.220 x 0.133 x 0.084 m."}
+  ]
+}

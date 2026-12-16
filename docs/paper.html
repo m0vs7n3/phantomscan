@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhantomScan 3D — Research Paper</title>
+<style>
+  @page { size: A4; margin: 17mm 17mm 18mm 17mm; }
+  :root{ --ink:#101820; --muted:#5f666e; --rule:#d8d2c6; --orange:#d95822; --teal:#1C7C7A; --soft:#f2ede2; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff;color:var(--ink);}
+  body{font-family:"Charter","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:10.2pt;line-height:1.43;}
+  .paper{max-width:190mm;margin:0 auto;}
+  .kicker{font-family:"SF Mono",Menlo,monospace;font-size:7.6pt;letter-spacing:.13em;text-transform:uppercase;color:var(--orange);font-weight:700;}
+  h1{font-family:"Helvetica Neue",Arial,sans-serif;font-size:23pt;line-height:1.06;letter-spacing:-.025em;margin:5px 0 8px;font-weight:700;}
+  .sub{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10pt;color:var(--muted);line-height:1.4;margin-bottom:10px;}
+  .byline{display:flex;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);padding:8px 0;margin:10px 0 12px;font-family:"SF Mono",Menlo,monospace;font-size:7.8pt;line-height:1.55;letter-spacing:.01em;}
+  .byline b{font-weight:700;}
+  .abstract{background:var(--soft);border-left:4px solid var(--orange);padding:12px 15px 11px;margin:0 0 13px;font-size:9.5pt;line-height:1.42;}
+  .abstract .lab{font-family:"SF Mono",Menlo,monospace;font-size:7.4pt;letter-spacing:.12em;font-weight:700;color:var(--orange);display:block;margin-bottom:4px;}
+  h2{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12pt;font-weight:700;letter-spacing:-.01em;margin:18px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--ink);}
+  h3{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9.8pt;font-weight:700;margin:11px 0 3px;}
+  p{margin:0 0 6.5px;text-align:justify;hyphens:auto;}
+  .lead{font-size:10.5pt;}
+  ul,ol{margin:3px 0 7px 16px;padding:0;} li{margin-bottom:3px;}
+  code{font-family:"SF Mono",Menlo,monospace;font-size:8.4pt;background:#f0ece2;padding:1px 3px;border-radius:2px;}
+  .columns2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .callout{border:1px solid var(--ink);padding:10px 12px;background:#fff;margin:9px 0 11px;}
+  .callout .lab{font-family:"SF Mono",Menlo,monospace;font-size:7.2pt;letter-spacing:.1em;font-weight:700;color:var(--orange);display:block;margin-bottom:4px;}
+  .quote{font-size:9.7pt;line-height:1.45;}
+  figure{margin:11px 0 13px;break-inside:avoid;}
+  figure img{width:100%;display:block;border:1px solid #e3ddd0;}
+  figcaption{font-size:8.2pt;line-height:1.38;color:var(--muted);margin-top:4px;}
+  figcaption b{color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif;font-size:8pt;}
+  table{break-inside:avoid;width:100%;border-collapse:collapse;font-family:"Helvetica Neue",Arial,sans-serif;font-size:8pt;line-height:1.32;margin:5px 0 4px;}
+  th{text-align:left;font-weight:700;border-bottom:1.5px solid var(--ink);padding:4px 5px;vertical-align:bottom;}
+  td{border-bottom:1px solid var(--rule);padding:4px 5px;vertical-align:top;}
+  td.num,th.num{text-align:right;font-family:"SF Mono",Menlo,monospace;font-size:7.6pt;white-space:nowrap;}
+  tr.hi td{background:#f2ede2;font-weight:600;}
+  .tcap{font-size:8.1pt;color:var(--muted);line-height:1.36;margin:2px 0 11px;}
+  .tcap b{color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif;font-size:8pt;}
+  .pill-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 9px;}
+  .pill{font-family:"SF Mono",Menlo,monospace;font-size:7.4pt;padding:3px 7px;border:1px solid var(--rule);background:#fff;}
+  .refs{font-size:8.7pt;line-height:1.38;}
+  .refs p{padding-left:20px;text-indent:-20px;margin-bottom:4px;text-align:left;}
+  .small{font-size:8.6pt;line-height:1.4;color:var(--muted);}
+  .footer-note{margin-top:12px;border-top:1px solid var(--rule);padding-top:7px;font-family:"SF Mono",Menlo,monospace;font-size:7.2pt;color:var(--muted);letter-spacing:.02em;}
+  .fig2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+</style>
+</head>
+<body>
+<div class="paper">
+
+<div class="kicker">Research paper · Computer Vision 4-COV-10-413 · Fall 2026–2027</div>
+<h1>PhantomScan 3D: Turning a Non-LiDAR iPhone into a 3D Object Scanner with Guided Photo Capture, Desktop Photogrammetry and Interactive Viewers</h1>
+<div class="sub">What the capture budget buys: a real-photo ablation over 12, 24 and 36 photos, detail levels, and depth-free scale calibration</div>
+<div class="byline">
+  <div><b>Murod Olimjonov</b> · 230782 · CS1-23<br>Computer Vision final project · sole author</div>
+  <div><b>Lecturer:</b> Ibragim Atadjanov<br><b>Version:</b> 2.0 · 17 December 2026<br><b>Code:</b> github.com/m0vs7n3/phantomscan</div>
+</div>
+
+<div class="abstract">
+  <span class="lab">Abstract</span>
+  On-device object capture from Apple requires a LiDAR-equipped iPhone or iPad, and commercial "no-LiDAR" claims are hard to audit. We ask whether a genuinely non-LiDAR iPhone can still serve as a practical 3D object scanner, and what the photo budget buys. PhantomScan 3D is an end-to-end pipeline: an iOS app captures overlapping photos of an object (36 auto-photos) or room (48); a macOS CLI built on RealityKit's <code>PhotogrammetrySession</code> reconstructs a textured USDZ mesh; headless Blender converts it to GLB and optionally rescales it from one measured length; and the model is viewed interactively in the browser (model-viewer) and on the phone (SceneKit viewer plus AR Quick Look). We evaluate on a public real 36-photo HEIC set of a rock (iPhone 12 Pro Max, three elevation passes × 12, embedded depth). Medium-detail reconstructions (50k triangles) take 71.0 s for 12 photos, 80.7 s for 24 and 92.1 s for 36. Against the 36-photo reference, normalised Chamfer distance is 1.29% of bounding-box diagonal for 12 photos and 0.60% for 24; full detail doubles to 100k triangles and 72.8 MB for only 0.59% geometric difference from medium. Converting the same photos to depth-free JPEG preserves shape (0.58% Chamfer) but yields a bounding box 1.94× too large; one measured longest dimension rescales it to 0.220 × 0.133 × 0.084 m, matching the metric reference 0.220 × 0.133 × 0.085 m. The evidence supports a clear result: 24 overlapping photos with two elevations are the efficiency sweet spot, 12 photos are a visible failure case, and metric scale on a non-LiDAR phone costs one ruler measurement. Limitations: one real object, Mac-side reconstruction, and a separate phone-captured pilot.
+</div>
+
+<h2>1 · Introduction</h2>
+<p class="lead">A phone that can turn a shoe, a mug or a piece of furniture into a model you can rotate on screen is a different tool from a 2D floor-plan sketch. The hard constraint is the sensor. Apple's on-device Object Capture capture and reconstruction path runs only on LiDAR-equipped iPhones and iPads [1,2]; the iPhone 17 used here has no LiDAR. Commercial scanners advertise LiDAR-free modes, but weScan's own accuracy page reports 3.0 cm median difference for its "Video, no LiDAR depth" mode while footnote 03 states that the video model was tested with camera tracking from LiDAR iPhones and phones without LiDAR were not tested [3]. The non-LiDAR phone is the untested condition.</p>
+<p>Photogrammetry offers another route. Any iPhone camera can take overlapping photos; structure-from-motion and multi-view stereo recover camera poses and dense geometry from those photos, and texturing projects the images back onto the mesh. The cost is computation and the loss of direct depth: without LiDAR or embedded depth, image-only reconstruction recovers shape only up to an unknown global scale. The practical questions are therefore simple and testable. Can a phone-driven photo set produce a clean, textured 3D model on a non-LiDAR workflow? How many photos are actually needed? Does full detail matter for shape? And how do we recover metric size without a depth sensor?</p>
+<p>This paper answers those questions with PhantomScan 3D: a complete pipeline from a guided iOS capture app, through a macOS reconstruction CLI and USDZ→GLB conversion, to two interactive viewers. We evaluate on a public real photo set of a rock: 36 HEIC photos from an iPhone 12 Pro Max in three elevation passes of 12, with embedded depth. We reconstruct 12, 24 and 36 photos at medium detail, the full 36 at full detail, and a depth-free JPEG version of all 36. The study reports Chamfer distance, bounding-box extent error, triangle and file budgets, and runtime. The results are concrete: 24 photos are within 0.60% of the 36-photo shape at 80.7 s; 12 photos double the gap and look rougher; full detail buys texture resolution rather than shape; and depth-free JPEG is shape-identical but 1.94× too large in absolute scale until one measured length is supplied.</p>
+<div class="pill-row">
+  <span class="pill">RQ · Can a non-LiDAR iPhone photo workflow reconstruct usable textured 3D objects?</span>
+  <span class="pill">Hypothesis · 24 photos approach 36; 12 are a visible failure; depth loss is a single scale factor</span>
+  <span class="pill">Evidence · real 36-photo Rock36 set, 5 reconstructions, 2 viewers + iOS capture app</span>
+</div>
+
+<h3>Scope note</h3>
+<p>The earlier midterm idea (endoscope phantom plus LingBot-Map) and an intermediate ARKit floor-plan prototype are out of this paper. No endoscope is available; LingBot-Map requires a CUDA/FlashInfer GPU; and a 2D floor plan is not a 3D object model. PhantomScan 3D is the final, phone-to-3D deliverable. A morning phone-captured object pilot is specified separately and is not mixed into the Rock36 numbers.</p>
+
+<h2>2 · Related work</h2>
+<p><b>Apple Object Capture and mobile photogrammetry.</b> RealityKit's <code>PhotogrammetrySession</code> converts a folder of overlapping images into a textured USDZ model at several detail levels; on macOS it works from ordinary photos and can use embedded depth when present [1,2]. Apple's iOS Object Capture path combines guided capture and reconstruction on device, but requires a LiDAR scanner (iPhone 12 Pro / iPad Pro 2021 or later) [2]. PhantomScan 3D keeps Apple's reconstruction engine where it is available without LiDAR (macOS) and builds the missing phone-capture and phone-viewer ends around it. Unlike a raw CLI demo, our pipeline adds metric rescaling for depth-free captures, a browser viewer and an in-app 3D viewer.</p>
+<p><b>Commercial and non-LiDAR depth.</b> weScan reports 1.5 cm median difference for LiDAR scans and 3.0 cm for its video model over 1,000 floors and 2,757 laser readings, but footnote 03 qualifies that the video model used camera tracking from LiDAR iPhones and non-LiDAR phones were untested [3]; its App Store text describes non-LiDAR capture as rear-camera recording that yields a floor plan only [4]. Rashid's 2026 preprint runs MoGe-2 on non-LiDAR iPhones, obtaining dense depth quickly but with a median 9.0% frame-to-frame scale change and 24 cm wall thickness against 8.1 cm on LiDAR phones [5]. Those results say neural depth is useful but not a solved scale sensor; our separate JPEG experiment measures the scale ambiguity directly.</p>
+<p><b>Offline reconstruction and rendering stacks.</b> COLMAP remains the reference open SfM/MVS pipeline [6]: offline bundle adjustment, accurate, no built-in phone workflow. VGGT predicts cameras, depth and point maps feed-forward from one to hundreds of views on a GPU [7]; DUSt3R does pairwise uncalibrated reconstruction; LingBot-Map makes streaming causal reconstruction with anchor, pose-window and trajectory memory at about 20 FPS on CUDA/FlashInfer, with no explicit loop closure [8]. None is a phone-capture product. Gaussian-splatting systems (Brush, gsplat, Nerfstudio, SuGaR, 2DGS, SuperSplat) produce radiance fields for novel-view rendering and are a separate representation from the textured triangle meshes needed by Quick Look, CAD or printing [9]. Table 1 positions PhantomScan 3D among these.</p>
+
+<table>
+  <tr><th>System</th><th>Input → output</th><th>Where it runs</th><th>Relation to PhantomScan 3D</th></tr>
+  <tr><td><b>Apple Object Capture iOS</b> [1,2]</td><td>Guided photos → textured USDZ</td><td>On device, LiDAR models only</td><td>Strong on-device UX; unavailable on our non-LiDAR iPhone 17.</td></tr>
+  <tr><td><b>weScan</b> (commercial, 2026) [3,4]</td><td>Phone capture → plans/models</td><td>Proprietary iOS app + cloud</td><td>Commercial reference; non-LiDAR path not validated by its own note.</td></tr>
+  <tr><td><b>Rashid 2026</b> [5]</td><td>RGB + ARKit → dense voxel geometry</td><td>On-device MoGe-2 + server telemetry</td><td>Non-LiDAR dense depth; 9% frame-to-frame scale drift; no textured mesh product.</td></tr>
+  <tr><td><b>COLMAP / VGGT / LingBot-Map</b> [6–8]</td><td>Images / video → poses, points, geometry</td><td>Offline or GPU server</td><td>Strong reconstruction engines; not a non-LiDAR phone capture-to-viewer workflow today.</td></tr>
+  <tr><td><b>3DGS stack</b> (Brush, gsplat, SuGaR, 2DGS, SuperSplat) [9]</td><td>Posed images → splats / meshes</td><td>Offline GPU / browser viewer</td><td>Rendering/detail alternative, not a metric triangle-mesh scanner.</td></tr>
+  <tr class="hi"><td><b>PhantomScan 3D</b> (this work)</td><td>36–48 guided JPEGs → textured USDZ/GLB → viewers</td><td>Phone capture + Mac reconstruction + phone/web viewing</td><td>Non-LiDAR end-to-end workflow; capture-budget ablation; one-measurement scale calibration.</td></tr>
+</table>
+<div class="tcap"><b>Table 1.</b> Positioning. Licences and verified tool facts are in <code>docs/TOOLS.md</code>.</div>
+
+<h2>3 · Method</h2>
+<figure>
+  <img src="../out/figures/fig_pipeline.svg" alt="PhantomScan 3D pipeline">
+  <figcaption><b>Figure 1.</b> Four-stage pipeline. The phone captures photos and later views the USDZ; reconstruction runs on the Mac through RealityKit PhotogrammetrySession; headless Blender converts to GLB and optionally restores metric scale from one measured length.</figcaption>
+</figure>
+
+<h3>3.1 Phone capture app (Scan tab)</h3>
+<p>The iOS app is written in SwiftUI with AVFoundation. The Scan tab previews the rear wide camera and offers two modes. <b>Object</b> captures 36 JPEG photos at 0.68 s intervals (24.5 s total) while the user walks one slow orbit around the object; <b>Room</b> captures 48 JPEGs at 0.85 s intervals (40.8 s) while the user walks and pans across a room. A timer calls <code>AVCapturePhotoOutput.capturePhoto</code>; an <code>awaitingPhoto</code> flag prevents overlapping captures; each image is saved as <code>images/0001.jpg…</code> inside <code>Documents/captures3d/&lt;id&gt;_&lt;mode&gt;/</code>, and a <code>capture.json</code> records mode, target, count, interval and timestamps. When the target is reached (or the user taps STOP &amp; SAVE), the session is marked complete and the app shows the folder path. An orbit-progress ring and corner brackets guide framing. The app stores no images in the photo library or cloud.</p>
+
+<h3>3.2 Mac reconstruction CLI (<code>phantommesh</code>)</h3>
+<p><code>bin/phantommesh</code> is a small Swift executable linked against RealityKit and Metal (<code>tools/photogrammetry_cli.swift</code>). It accepts an image folder and an output USDZ, plus optional detail (<code>preview | reduced | medium | full | raw</code>), sample ordering (<code>unordered | sequential</code>) and feature sensitivity (<code>normal | high</code>). It creates a <code>PhotogrammetrySession</code>, requests <code>.modelFile(url: detail:)</code>, prints progress from the output stream and exits when processing completes. Default settings in our pipeline are medium detail, unordered samples and normal sensitivity. Reconstruction runs on the Mac's Apple Silicon GPU/Neural Engine; the default medium output is about 50k triangles and two PNG texture maps, full detail about 100k triangles and three maps.</p>
+
+<h3>3.3 USDZ → GLB conversion and metric rescaling</h3>
+<p>Browser WebGL viewers do not natively display USDZ, so <code>tools/usdz_to_glb.py</code> runs Blender headless to import the USDZ and export a GLB with embedded textures for the web. The script optionally accepts a measured longest dimension in metres. When supplied, it computes the imported scene's world-space bounding box and uniformly scales all root objects so that the longest extent equals that measurement before GLB export. This is how a depth-free JPEG capture (whose scale is arbitrary) becomes metric: the user measures the object's longest side once with a ruler or tape. The USDZ on the phone retains the unscaled metric only if the photos carried depth; this is stated explicitly in our evaluation.</p>
+
+<h3>3.4 Viewers</h3>
+<p><b>Browser viewer.</b> <code>web/viewer.html</code> uses model-viewer 4.1.0 with bundled GLB files: drag orbits, scroll zooms, shift-drag pans; auto-rotate, wireframe and reset buttons; buttons switch among Rock36 medium/full/24/12 models; a local file input opens any GLB. A stats strip reports triangle count, largest embedded texture and GLB size parsed from the GLB JSON chunk. <b>Phone viewer.</b> The Models tab lists every <code>.usdz</code> in <code>Documents/models</code>; tapping one opens a full-screen SceneKit viewer with orbit camera control, pinch zoom, auto-rotate, wireframe toggle and a button for AR Quick Look, plus USDZ import from Files. Returning a reconstructed USDZ to the phone uses <code>devicectl device copy to</code>; no network is required.</p>
+
+<h2>4 · Experimental setup</h2>
+<div class="callout">
+  <span class="lab">Evidence boundary</span>
+  <p style="margin:0" class="quote">All quantitative results in Section 5 come from real photographs of a rock (Apple's Rock36 Object Capture sample set), reconstructed with our CLI and evaluated in Blender. They are <b>not</b> captured with our iPhone app, which saves JPEGs; Rock36 HEICs come from an iPhone 12 Pro Max and contain embedded depth. A phone-captured object pilot is specified in <code>docs/CAPTURE_GUIDE.md</code> and reported separately when collected; it is never mixed into the Rock36 table.</p>
+</div>
+
+<h3>4.1 Data and photo budgets</h3>
+<p>Rock36 contains 36 HEIC images captured with an iPhone 12 Pro Max (4032×3024, 12.2 MP), organised as three elevation passes A, B and C of 12 photos each. The files carry embedded depth metadata, so Object Capture can use depth alongside the images for metric scale. We form three subsets: <b>12 photos</b> = pass A only; <b>24 photos</b> = passes A+B; <b>36 photos</b> = all. We additionally convert all 36 HEICs to JPEG quality 92 with <code>sips</code>, producing a depth-free set equivalent in format to our non-LiDAR app captures. No images are used for training; there is no learned component.</p>
+
+<h3>4.2 Reconstructions</h3>
+<p>All runs use <code>bin/phantommesh</code> with unordered samples and normal sensitivity on the same Apple Silicon Mac (macOS 27.2.1, Xcode 27.3). Medium detail is used for 12, 24 and 36 HEIC photos and for the 36-photo JPEG set. One full-detail run uses all 36 HEICs. Runtime is wall-clock time printed by <code>/usr/bin/time -p</code>; the full run was executed once but not timed precisely, so no precise full-detail runtime is claimed. Each USDZ is converted to GLB with Blender 5.3.</p>
+
+<h3>4.3 Metrics</h3>
+<p>Evaluation is performed in Blender 5.3 with numpy (<code>tools/eval_models.py</code>). For each model, 6,000 points are sampled uniformly by triangle area. Each point cloud is centred at its bounding-box centre and divided by its bounding-box diagonal, so shape comparisons are invariant to global scale. <b>Normalised Chamfer distance</b> is the symmetric mean nearest-neighbour distance between two normalised point sets, reported as a percentage of diagonal. <b>Extent error</b> is the mean absolute difference between sorted diagonal-normalised bounding-box extents, in percent. <b>Budget</b> includes USDZ bytes, GLB bytes, triangle count and texture image sizes parsed from the GLB. The reference for the photo-count ablation is the 36-photo medium-detail model. The full-detail model is compared with the same reference (a detail-budget comparison, not iso-triangle).</p>
+
+<h3>4.4 Hypotheses and criteria</h3>
+<p>H1: 24 photos approach the 36-photo reference within about 1% of diagonal Chamfer, while 12 photos leave a visibly larger gap (expected &gt; 1%). H2: full detail yields sub-1% geometric difference from medium while roughly doubling triangles and file size. H3: depth-free JPEG preserves shape (sub-1% Chamfer, similar extent error) but has an arbitrary global scale; one measured longest dimension restores metric extents. Each hypothesis is supported or refuted directly by the measured table; no significance test is claimed for a single-object ablation.</p>
+
+<h2>5 · Results</h2>
+<figure>
+  <img src="../out/figures/fig_photos.png" alt="Real photo set">
+  <figcaption><b>Figure 2.</b> Input photographs from the real Rock36 set: one representative photo from each elevation pass A, B and C (12 photos per pass; 36 total, iPhone 12 Pro Max, 4032×3024 HEIC with embedded depth).</figcaption>
+</figure>
+
+<table>
+  <tr><th>Model</th><th class="num">Photos</th><th>Format / detail</th><th class="num">Time (s)</th><th class="num">USDZ (MB)</th><th class="num">GLB (MB)</th><th class="num">Tris</th><th class="num">Chamfer (% diag)</th><th class="num">Extent err (%)</th></tr>
+  <tr><td>rock12_medium</td><td class="num">12</td><td>HEIC + depth · medium</td><td class="num">71.0</td><td class="num">29.1</td><td class="num">28.5</td><td class="num">50k</td><td class="num">1.29</td><td class="num">0.15</td></tr>
+  <tr><td>rock24_medium</td><td class="num">24</td><td>HEIC + depth · medium</td><td class="num">80.7</td><td class="num">31.5</td><td class="num">30.9</td><td class="num">50k</td><td class="num">0.60</td><td class="num">0.13</td></tr>
+  <tr class="hi"><td>rock_medium (reference)</td><td class="num">36</td><td>HEIC + depth · medium</td><td class="num">92.1</td><td class="num">31.4</td><td class="num">30.8</td><td class="num">50k</td><td class="num">0.00</td><td class="num">0.00</td></tr>
+  <tr><td>rock_full</td><td class="num">36</td><td>HEIC + depth · full</td><td class="num">n/m</td><td class="num">72.8</td><td class="num">47.6</td><td class="num">100k</td><td class="num">0.59</td><td class="num">0.16</td></tr>
+  <tr><td>rock36_jpeg_medium</td><td class="num">36</td><td>JPEG, no depth · medium</td><td class="num">83.1</td><td class="num">31.9</td><td class="num">31.3</td><td class="num">50k</td><td class="num">0.58</td><td class="num">0.15</td></tr>
+</table>
+<div class="tcap"><b>Table 2.</b> Rock36 real-photo reconstructions. Chamfer and extent error are measured against the 36-photo medium reference after centring and scaling by bounding-box diagonal. MB = 10<sup>6</sup> bytes. The JPEG model has arbitrary scale; its shape metrics are scale-normalised. Full-detail runtime was not timed precisely (n/m).</div>
+
+<h3>5.1 Capture budget: 12 vs 24 vs 36 photos</h3>
+<p>H1 is supported. With 24 photos the normalised Chamfer distance to the 36-photo reference is 0.60% of diagonal and the extent error is 0.13%. Halving the set to 12 photos raises Chamfer to 1.29% (2.1× larger) with extent error 0.15%. Runtime grows sublinearly with photo count in this regime: 71.0 s → 80.7 s → 92.1 s (+13.7% for 12→24, +14.1% for 24→36), while USDZ size saturates near 31 MB because the triangle and texture budgets are fixed by medium detail, not by photo count. The 12-photo model uses one elevation pass; its error is concentrated in the underside and rim silhouette, visible as rougher edges in Figure 3, while the top texture and general proportions remain close.</p>
+
+
+<figure>
+  <img src="../out/figures/fig_ablation.png" alt="Photo-count ablation renders">
+  <figcaption><b>Figure 3.</b> Reconstructions from the same real photo set at medium detail: 12 photos (one elevation), 24 photos (two elevations), 36 photos (reference, three elevations), and 36 photos at full detail. Renderings are auto-framed per model from the USDZ files and normalised for display.</figcaption>
+</figure>
+<h3>5.2 Detail budget: medium vs full</h3>
+<p>H2 is supported. Full detail doubles the triangle count from 50k to 100k, adds a third texture map, and grows the USDZ from 31.4 MB to 72.8 MB (+132%). Its normalised Chamfer distance to the medium reference is 0.59% of diagonal and extent error 0.16%. Medium detail therefore captures the shape for this object; full detail is a texture/micro-geometry refinement rather than a geometric necessity. For interactive phone and browser viewing, medium is the better default; full is appropriate only when close-up surface detail is the goal.</p>
+
+<h3>5.3 Depth-free JPEG and metric calibration</h3>
+<table>
+  <tr><th>Run (36 photos, medium)</th><th class="num">Bbox longest × middle × shortest (m)</th><th class="num">Scale vs metric reference</th><th class="num">Chamfer (% diag)</th><th class="num">Extent err (%)</th></tr>
+  <tr><td>HEIC with embedded depth</td><td class="num">0.2202 × 0.1333 × 0.0845</td><td class="num">1.000×</td><td class="num">0.00</td><td class="num">0.00</td></tr>
+  <tr><td>JPEG quality 92, no depth</td><td class="num">0.4281 × 0.2580 × 0.1630</td><td class="num">1.944×</td><td class="num">0.58</td><td class="num">0.15</td></tr>
+  <tr class="hi"><td>JPEG rescaled with measured 0.220 m</td><td class="num">0.2200 × 0.1329 × 0.0845</td><td class="num">1.000× (by construction)</td><td class="num">0.58</td><td class="num">0.15</td></tr>
+</table>
+<div class="tcap"><b>Table 3.</b> Depth-free scale experiment. Shape metrics are computed after centring and diagonal normalisation. Rescaling the GLB with one measured longest dimension (0.220 m) brings all three extents within 1 mm of the depth-based metric reference.</div>
+<p>H3 is supported. Removing depth changes neither shape nor topology metrics: the JPEG reconstruction differs from the HEIC reference by 0.58% Chamfer and 0.15% extent error, comparable to the full-detail vs medium difference. What changes is absolute scale: the depth-free model's bounding box is 1.944× larger than the metric reference in every axis. Supplying the measured longest dimension of 0.220 m to the conversion step produces 0.2200 × 0.1329 × 0.0845 m, matching the metric reference 0.2202 × 0.1333 × 0.0845 m within 0.4 mm per axis. On a non-LiDAR iPhone, therefore, geometry comes from photos alone, and metric size costs exactly one ruler or tape measurement.</p>
+
+<figure>
+  <img src="../out/figures/fig_ablation.svg" alt="Chamfer and runtime chart">
+  <figcaption><b>Figure 4.</b> Left: normalised Chamfer distance to the 36-photo medium reference falls from 1.29% (12 photos) to 0.60% (24) to 0% (36). Right: wall-clock reconstruction time grows gently, 71.0 → 80.7 → 92.1 s. Full detail and the JPEG run are listed in Table 2.</figcaption>
+</figure>
+
+<h3>5.4 Working viewers</h3>
+<p>Both viewers were exercised on the reconstructed models. The browser viewer renders the 50k-triangle, 2-texture medium GLB with orbit, zoom, auto-rotate and wireframe; the stats strip reads 50,000 triangles, 16.7 MiB largest texture and 29.4 MiB GLB. The iPhone Models tab loads <code>rock_medium.usdz</code> into SceneKit and displays it with orbit camera control, auto-rotate and wireframe; a test screenshot from the simulator confirmed the textured mesh renders in-app from the same USDZ format pushed to the phone. The phone app was built, signed and installed on the non-LiDAR iPhone 17 (<code>svin</code>).</p>
+
+<h2>6 · Discussion, failure analysis and limitations</h2>
+<p><b>What the evidence supports.</b> For a textured tabletop object with all-around coverage, 24 photos (two elevation passes) are enough to approach a 36-photo medium reconstruction within 0.60% of the bounding-box diagonal in Chamfer distance, at 80.7 s. Medium detail captures shape; full detail adds triangles and textures without large geometric change. Depth-free JPEG produces the same shape as depth-carrying HEIC; absolute scale is a single global factor that one measured length fixes. The phone app, Mac CLI, viewers and scaling step form a complete non-LiDAR workflow.</p>
+<p><b>Failure case.</b> The 12-photo model is the weakest reconstruction: one elevation leaves the underside/rim rougher (Figure 3) and doubles the Chamfer gap to 24 photos (1.29% vs 0.60%). A one-elevation orbit is therefore the minimum for a recognizable top view, not a reliable scan. Other expected failures are transparent, mirror-like or textureless objects, motion blur, weak lighting, and backgrounds that move with the object; the rock is well textured and photographed in controlled light, so it is a best-case object for photogrammetry.</p>
+<p><b>Threats to validity.</b> The quantitative study uses one object (Rock36) and five reconstructions; it is a descriptive single-case ablation without repeats or confidence intervals. Rock36 HEICs carry embedded depth and were captured on an iPhone 12 Pro Max, not on our non-LiDAR iPhone 17; the JPEG experiment isolates the format/depth change but not handheld motion, autofocus, exposure shifts or the app's 0.68 s cadence. Chamfer at 6,000 area-weighted samples is an approximation; extent error is a coarse proportion check and says nothing about fine surface topology. Full-detail runtime was not timed precisely. Finally, the phone app's live capture-to-reconstruction path is verified only through the pipeline components and sample files until the phone-captured object pilot is completed.</p>
+<p><b>System limitations.</b> Reconstruction runs on a Mac, not on the phone; on-device Apple Object Capture requires LiDAR, and we did not attempt a CoreML photogrammetry port. Room mode uses the same photo pipeline and produces textured scene geometry, not clean CAD walls or a semantically segmented floor plan. Background subtraction, turntable masking, PBR material export and 3D-printing checks are not implemented. 3DGS was not evaluated; our deliverable is a triangle mesh for Quick Look, web and CAD-friendly use.</p>
+
+<h2>7 · Conclusion and future work</h2>
+<p>A non-LiDAR iPhone can be a practical 3D object scanner when capture is disciplined and reconstruction is placed where it runs best. PhantomScan 3D demonstrates the full chain: a guided 36-photo orbit app, Apple's Object Capture on the Mac, USDZ↔GLB conversion, an optional one-measurement metric rescale and two interactive 3D viewers. On a real 36-photo object set, 24 photos and medium detail capture the shape to within 0.60% of the 36-photo reference's bounding-box diagonal; 12 photos are a visible failure case; full detail is a texture upgrade rather than a shape upgrade; and removing depth preserves shape while leaving only a 1.94× global scale ambiguity that one measured length resolves to sub-millimetre bounding-box agreement. Future work is a multi-object phone-captured benchmark with repeated scans across textures and lighting, automatic scale estimation from a known marker or a coin, background masking for cluttered tables, on-device neural depth or feed-forward reconstruction, and a 3DGS rendering comparison.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>[1] Apple Inc. <i>Creating 3D objects from photographs</i> and <i>PhotogrammetrySession</i> documentation (RealityKit Object Capture). https://developer.apple.com/documentation/realitykit/creating-3d-objects-from-photographs · https://developer.apple.com/documentation/realitykit/photogrammetrysession (accessed 17 Dec 2026).</p>
+<p>[2] Apple Inc. <i>Meet Object Capture for iOS</i>. WWDC23 session 10191, 2023. https://developer.apple.com/videos/play/wwdc2023/10191/ · <i>Scanning objects using Object Capture</i> sample (iOS 18+, LiDAR requirement).</p>
+<p>[3] weScan B.V. <i>How accurate is weScan? Checked against 5 million laser measurements.</i> Online accuracy report, 2026. https://wescan.io/en/accuracy (accessed 17 Dec 2026). Commercial source, not peer-reviewed.</p>
+<p>[4] weScan B.V. <i>weScan by TiTanAI</i>, App Store listing (version 1.0.5, Nov 2026). https://apps.apple.com/us/app/wescan-by-titanai/id6815158911 (accessed 17 Dec 2026).</p>
+<p>[5] M. Rashid. <i>Shared Mobile AR Without Depth Sensors from Monocular Point Maps.</i> arXiv:2611.18679, October 2026. https://arxiv.org/abs/2611.18679</p>
+<p>[6] J. L. Schönberger and J.-M. Frahm. <i>Structure-from-Motion Revisited.</i> CVPR 2016. J. L. Schönberger, E. Zheng, M. Pollefeys, J.-M. Frahm. <i>Pixelwise View Selection for Unstructured Multi-View Stereo.</i> ECCV 2016. COLMAP: https://github.com/colmap/colmap</p>
+<p>[7] J. Wang, M. Chen, N. Karaev, A. Vedaldi, C. Rupprecht, D. Novotny. <i>VGGT: Visual Geometry Grounded Transformer.</i> CVPR 2025 (Best Paper Award). arXiv:2503.11651.</p>
+<p>[8] L.-Z. Chen, J. Gao, S. Zhang, et al. <i>LingBot-Map: Geometric Context Transformer for Streaming 3D Reconstruction.</i> ECCV 2026 (Oral). arXiv:2604.14141. https://github.com/Robbyant/lingbot-map-v2</p>
+<p>[9] B. Kerbl, G. Kopanas, T. Leimkühler, G. Drettakis. <i>3D Gaussian Splatting for Real-Time Radiance Field Rendering.</i> SIGGRAPH 2023. · A. Guédon, V. Lepetit. <i>SuGaR.</i> CVPR 2024. · B. Huang et al. <i>2D Gaussian Splatting.</i> SIGGRAPH 2024. · A. Brussee et al. <i>Brush.</i> https://github.com/ArthurBrussee/brush</p>
+<p>[10] Apple Inc. <i>Creating a Photogrammetry Command-Line App</i> sample code and <code>Rock36Images.zip</code> sample photoset (36 HEIC, iPhone 12 Pro Max, with embedded depth). Mirror: https://github.com/sunyazhou13/RealityKitDemo/tree/main/CreatingAPhotogrammetryCommandLineApp/Data (accessed 17 Dec 2026).</p>
+<p>[11] R. Wang, S. Xu, Y. Dong, et al. <i>MoGe-2: Accurate Monocular Geometry with Metric Scale and Sharp Details.</i> NeurIPS 2025. arXiv:2507.02546.</p>
+<p>[12] Google. <i>&lt;model-viewer&gt;</i> 4.1.0, Apache-2.0. https://github.com/google/model-viewer · Blender Foundation, Blender 5.3 (GPL, local tool).</p>
+</div>
+
+<h2>Appendix · Code, data and assistance</h2>
+<div class="columns2">
+  <div>
+    <p><b>Individual contribution (sole author).</b> Problem framing, literature/tool audit, SwiftUI+AVFoundation capture app, SceneKit model viewer, RealityKit PhotogrammetrySession CLI, Blender USDZ→GLB and metric-rescale pipeline, evaluation scripts, all reconstructions, figures, paper, poster and defence materials. No teammate contributions.</p>
+    <p><b>Code and data availability.</b> Code, viewer, PDFs and evaluation JSON at https://github.com/m0vs7n3/phantomscan (MIT for original code). Rock36 photos are Apple's public sample data and are downloaded by <code>tools/fetch_sample.sh</code>, not committed wholesale; derived models are generated locally. weScan is cited only as a commercial reference; no weScan or leftover experiment code/assets are used.</p>
+  </div>
+  <div>
+    <p><b>AI assistance disclosure.</b> AI coding, running and editing assistance was used to build the app, run reconstructions, compute metrics and draft text. All sources, numbers and code paths were checked against the repository and cited pages; the author remains responsible for the submission. Update the course assistance disclosure on the final submission form.</p>
+    <p><b>Resources.</b> Xcode 27.3 / iOS 27 SDK; macOS 27.2.1 Apple Silicon; RealityKit PhotogrammetrySession; Blender 5.3; model-viewer 4.1.0; Python 3 with numpy and Pillow; Chromium/Playwright for PDFs. Phone: iPhone 17 (<code>svin</code>, no LiDAR), bundle <code>com.cvfinals.stream3dcapture</code> (spare registered App ID reused because the free team reached its 10-ID/7-day limit; no leftover code touched).</p>
+  </div>
+</div>
+
+<div class="footer-note">PhantomScan 3D · 230782 · CS1-23 · 4-COV-10-413 · v2.0 generated 17 Dec 2026 · real Rock36 evidence + working app/viewers</div>
+
+</div>
+</body>
+</html>

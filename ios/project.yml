@@ -1,0 +1,39 @@
+name: PhantomScan3D
+options:
+  bundleIdPrefix: com.johan
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    DEVELOPMENT_TEAM: QZF79SD4UY
+    CODE_SIGN_STYLE: Automatic
+targets:
+  PhantomScan3D:
+    type: application
+    platform: iOS
+    sources:
+      - path: PhantomScan3D
+    info:
+      path: PhantomScan3D/Info.plist
+      properties:
+        CFBundleDisplayName: PhantomScan 3D
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "2"
+        NSCameraUsageDescription: "PhantomScan 3D uses the rear camera to take overlapping photos of an object or room. Photos stay on this device until you copy them for reconstruction."
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cvfinals.stream3dcapture
+        PRODUCT_NAME: PhantomScan3D
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO

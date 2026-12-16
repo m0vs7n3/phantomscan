@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+# Xcode
+ios/PhantomScan3D.xcodeproj/xcuserdata/
+ios/PhantomScan3D.xcodeproj/project.xcworkspace/xcuserdata/
+# Python
+__pycache__/
+*.pyc
+# large / generated locally
+data/samples/
+data/phone_captures/
+out/models/*.usdz
+!out/models/rock_medium.usdz
+out/models/*.log
+out/figures/render_rock*.png
+out/figures/ablation_renders.png
+out/figures/viewer_rock.png
+out/figures/sim_models.png
+out/figures/sim_preview.png
+out/figures/sim_capture.png
+*.webm
+*.mov
+*.mp4
+!out/PhantomScan_Demo_Backup.mp4
+!out/PhantomScan_Demo.mp4
