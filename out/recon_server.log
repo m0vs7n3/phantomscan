@@ -1,0 +1,5 @@
+03:14:49 listening on 0.0.0.0:8765 (CLI=/Users/johan/projects/phantomscan/bin/phantommesh)
+03:14:55 request name=servertest detail=medium images=24 bytes=76988521
+03:14:55 run /Users/johan/projects/phantomscan/bin/phantommesh /var/folders/dp/vsw_8pg152j6ww871bjycdfh0000gn/T/phantomscan_recon_4tc8waet/images /Users/johan/projects/phantomscan/out/models/servertest.usdz medium unordered normal
+03:15:49 done rc=0 elapsed=54.0s out_exists=True
+03:15:49 returned 31591014 bytes for servertest.usdz

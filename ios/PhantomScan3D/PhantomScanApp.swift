@@ -1,14 +1,17 @@
 import SwiftUI
+import RealityKit
 
 @main
 struct PhantomScanApp: App {
-    var body: some Scene {
+    var body: some SwiftUI.Scene {
         WindowGroup {
             RootView()
                 .preferredColorScheme(.dark)
         }
     }
 }
+
+extension Notification.Name { static let openModels = Notification.Name("phantomscan.openModels") }
 
 struct RootView: View {
     @State private var tab: Int
@@ -18,6 +21,9 @@ struct RootView: View {
             try? FileManager.default.createDirectory(at: docs.appendingPathComponent(sub, isDirectory: true), withIntermediateDirectories: true)
         }
         _tab = State(initialValue: ProcessInfo.processInfo.arguments.contains("-models") ? 1 : 0)
+        if ProcessInfo.processInfo.arguments.contains("-probe") {
+            print("PS3D_PROBE PhotogrammetrySession.isSupported=\(PhotogrammetrySession.isSupported) model=\(UIDevice.current.model) ios=\(UIDevice.current.systemVersion)")
+        }
     }
     var body: some View {
         TabView(selection: $tab) {
@@ -29,6 +35,7 @@ struct RootView: View {
                 .tag(1)
         }
         .tint(PS.orange)
+        .onReceive(NotificationCenter.default.publisher(for: .openModels)) { _ in tab = 1 }
     }
 }
 

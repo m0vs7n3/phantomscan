@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CaptureScreen: View {
     @StateObject private var cam = CaptureController()
+    @ObservedObject private var recon = ReconClient.shared
 
     var body: some View {
         ZStack {
@@ -36,6 +37,9 @@ struct CaptureScreen: View {
             if cam.authorized { cam.startSession() }
         }
         .onDisappear { cam.stopSession() }
+        .onChange(of: cam.isCapturing) { _, capturing in
+            if capturing { recon.lastSavedName = nil; recon.error = nil }
+        }
     }
 
     private var progress: Double {
@@ -170,36 +174,102 @@ struct CaptureScreen: View {
 
     private var savedView: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("\(cam.photoCount) overlapping photos are in Documents/captures3d/\(cam.lastSessionID). Pull them to the Mac, reconstruct a textured 3D model, then bring the USDZ back to Models.")
+            Text("\(cam.photoCount) overlapping photos are in Documents/captures3d/\(cam.lastSessionID). Tap RECONSTRUCT 3D to send them over local Wi-Fi to the Mac server and get a textured USDZ back on this phone.")
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(PS.paper.opacity(0.82))
                 .lineSpacing(2)
                 .padding(.top, 6)
-            HStack(spacing: 10) {
-                Button {
-                    cam.discardLast()
-                } label: {
-                    Text("DISCARD")
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundStyle(PS.paper.opacity(0.7))
-                        .frame(width: 112)
-                        .padding(.vertical, 15)
-                        .overlay(Rectangle().stroke(PS.paper.opacity(0.22), lineWidth: 1))
+
+            if recon.isBusy {
+                HStack(spacing: 10) {
+                    ProgressView().tint(PS.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("RECONSTRUCTING ON MAC…")
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .foregroundStyle(PS.orange)
+                        Text(recon.status.isEmpty ? "This usually takes 60–120 seconds." : "\(recon.status) 60–120 s on the Mac.")
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(PS.paper.opacity(0.8))
+                    }
                 }
+                .padding(.vertical, 8)
+            } else if let saved = recon.lastSavedName, recon.error == nil {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("3D MODEL SAVED: \(saved).usdz")
+                        .font(.system(size: 12.5, weight: .bold, design: .monospaced))
+                        .foregroundStyle(Color(hex: 0x4ADE80))
+                    Text("Open the Models tab and tap it to orbit the new model in 3D.")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(PS.paper.opacity(0.78))
+                    Button {
+                        NotificationCenter.default.post(name: .openModels, object: nil)
+                    } label: {
+                        Text("OPEN MODELS")
+                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundStyle(Color(hex: 0x160A05))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Color(hex: 0x4ADE80))
+                    }
+                }
+                .padding(.vertical, 6)
+            }
+
+            if let err = recon.error {
+                Text(err)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(Color(hex: 0xFF8A80))
+                    .lineSpacing(2)
+            }
+
+            if !recon.isBusy {
                 Button {
-                    cam.justFinished = false
-                    cam.photoCount = 0
-                    cam.startCapture()
+                    guard let folder = cam.lastFolder else { return }
+                    recon.reconstruct(folder: folder, sessionID: cam.lastSessionID, fallbackName: "object_\(Int(Date().timeIntervalSince1970))", detail: "medium") { _ in }
                 } label: {
-                    Text("NEW CAPTURE")
-                        .font(.system(size: 13, weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color(hex: 0x160A05))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(PS.orange)
+                    HStack(spacing: 8) {
+                        Image(systemName: "cube.transparent")
+                        Text("RECONSTRUCT 3D  ·  BUILD USDZ")
+                    }
+                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(hex: 0x160A05))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(PS.orange)
                 }
             }
-            .padding(.bottom, 10)
+
+            if !recon.isBusy {
+                HStack(spacing: 10) {
+                    Button {
+                        cam.discardLast()
+                        recon.lastSavedName = nil
+                        recon.error = nil
+                    } label: {
+                        Text("DISCARD")
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .foregroundStyle(PS.paper.opacity(0.7))
+                            .frame(width: 104)
+                            .padding(.vertical, 14)
+                            .overlay(Rectangle().stroke(PS.paper.opacity(0.22), lineWidth: 1))
+                    }
+                    Button {
+                        recon.lastSavedName = nil
+                        recon.error = nil
+                        cam.justFinished = false
+                        cam.photoCount = 0
+                        cam.startCapture()
+                    } label: {
+                        Text("NEW CAPTURE")
+                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundStyle(PS.paper)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Color(hex: 0x2A333D))
+                            .overlay(Rectangle().stroke(PS.paper.opacity(0.22), lineWidth: 1))
+                    }
+                }
+            }
         }
     }
 

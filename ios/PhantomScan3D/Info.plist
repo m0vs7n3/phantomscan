@@ -22,8 +22,15 @@
 	<string>2</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>PhantomScan 3D uses the rear camera to take overlapping photos of an object or room. Photos stay on this device until you copy them for reconstruction.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>PhantomScan 3D sends your captured photos to your Mac on the local Wi-Fi network to reconstruct the 3D model.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

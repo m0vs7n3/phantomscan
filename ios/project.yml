@@ -23,6 +23,9 @@ targets:
         CFBundleShortVersionString: "2.0"
         CFBundleVersion: "2"
         NSCameraUsageDescription: "PhantomScan 3D uses the rear camera to take overlapping photos of an object or room. Photos stay on this device until you copy them for reconstruction."
+        NSLocalNetworkUsageDescription: "PhantomScan 3D sends your captured photos to your Mac on the local Wi-Fi network to reconstruct the 3D model."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UISupportedInterfaceOrientations:

@@ -8,6 +8,7 @@ struct ModelsScreen: View {
     @State private var preview: ModelFile?
     @State private var showImporter = false
     @State private var banner: String?
+    @AppStorage(ReconClient.serverKey) private var serverURL = ReconClient.defaultServer
 
     var body: some View {
         ZStack {
@@ -23,7 +24,7 @@ struct ModelsScreen: View {
                                 Button { preview = m } label: { modelCard(m) }
                                     .buttonStyle(.plain)
                             }
-                            Text("Models live in Documents/models on this phone. Tap a card to orbit it in 3D with Quick Look. Reconstructions come back here as USDZ after Mac photogrammetry.")
+                            Text("Models live in Documents/models on this phone. Tap a card to orbit it in 3D. New reconstructions arrive here after the Mac server returns a USDZ.")
                                 .font(.system(size: 11.5, weight: .medium))
                                 .foregroundStyle(PS.paper.opacity(0.5))
                                 .lineSpacing(2)
@@ -32,9 +33,10 @@ struct ModelsScreen: View {
                         }
                         .padding(.horizontal, 16)
                         .padding(.top, 10)
-                        .padding(.bottom, 24)
+                        .padding(.bottom, 16)
                     }
                 }
+                serverFooter
             }
         }
         .onAppear {
@@ -174,6 +176,39 @@ struct ModelsScreen: View {
         .padding(12)
         .background(PS.panel)
         .overlay(Rectangle().stroke(PS.paper.opacity(0.13), lineWidth: 1))
+    }
+
+    private var serverFooter: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("MAC RECONSTRUCTION SERVER")
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(PS.orange)
+                    .tracking(1.0)
+                Spacer()
+                Text("RECONSTRUCT IN SCAN TAB")
+                    .font(.system(size: 8.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(PS.paper.opacity(0.45))
+            }
+            TextField("http://192.168.100.122:8765", text: $serverURL)
+                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                .foregroundStyle(PS.paper)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.URL)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 9)
+                .background(PS.panel)
+                .overlay(Rectangle().stroke(PS.paper.opacity(0.18), lineWidth: 1))
+            Text("After a capture, tap RECONSTRUCT 3D on the Scan tab. This phone has no LiDAR, so Apple's on-device photogrammetry is unavailable; the Mac server does the reconstruction over local Wi-Fi.")
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundStyle(PS.paper.opacity(0.5))
+                .lineSpacing(2)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color(hex: 0x0A1017))
+        .overlay(alignment: .top) { Rectangle().fill(PS.paper.opacity(0.12)).frame(height: 1) }
     }
 
     private func reload() {
