@@ -34,6 +34,7 @@ final class CaptureController: NSObject, ObservableObject, AVCapturePhotoCapture
     @Published var authorized = false
     @Published var permissionDenied = false
     @Published var isRunning = false
+    @Published var isReady = false
     @Published var mode: CaptureMode = .object
     @Published var isCapturing = false
     @Published var photoCount = 0
@@ -74,27 +75,39 @@ final class CaptureController: NSObject, ObservableObject, AVCapturePhotoCapture
     }
 
     func configureIfNeeded() {
-        guard !configured else { startSession(); return }
         sessionQueue.async { [weak self] in
             guard let self else { return }
-            self.session.beginConfiguration()
-            self.session.sessionPreset = .photo
-            if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-               let input = try? AVCaptureDeviceInput(device: device),
-               self.session.canAddInput(input) {
-                self.session.addInput(input)
-                try? device.lockForConfiguration()
-                if device.isFocusModeSupported(.continuousAutoFocus) { device.focusMode = .continuousAutoFocus }
-                if device.isExposureModeSupported(.continuousAutoExposure) { device.exposureMode = .continuousAutoExposure }
-                device.unlockForConfiguration()
+            if !self.configured {
+                self.session.beginConfiguration()
+                self.session.sessionPreset = .photo
+                if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+                   let input = try? AVCaptureDeviceInput(device: device),
+                   self.session.canAddInput(input) {
+                    self.session.addInput(input)
+                    try? device.lockForConfiguration()
+                    if device.isFocusModeSupported(.continuousAutoFocus) { device.focusMode = .continuousAutoFocus }
+                    if device.isExposureModeSupported(.continuousAutoExposure) { device.exposureMode = .continuousAutoExposure }
+                    device.unlockForConfiguration()
+                }
+                if self.session.canAddOutput(self.photoOutput) {
+                    self.session.addOutput(self.photoOutput)
+                }
+                self.photoOutput.maxPhotoQualityPrioritization = .quality
+                self.session.commitConfiguration()
+                self.configured = true
             }
-            if self.session.canAddOutput(self.photoOutput) {
-                self.session.addOutput(self.photoOutput)
-            }
-            self.session.commitConfiguration()
-            self.configured = true
-            DispatchQueue.main.async { self.isRunning = true }
-            self.session.startRunning()
+            if !self.session.isRunning { self.session.startRunning() }
+            self.publishReadiness()
+        }
+    }
+
+    private func publishReadiness() {
+        // Must be called on sessionQueue.
+        let running = session.isRunning
+        let connected = photoOutput.connection(with: .video)?.isActive == true
+        DispatchQueue.main.async { [weak self] in
+            self?.isRunning = running
+            self?.isReady = running && connected
         }
     }
 
@@ -102,7 +115,7 @@ final class CaptureController: NSObject, ObservableObject, AVCapturePhotoCapture
         sessionQueue.async { [weak self] in
             guard let self else { return }
             if !self.session.isRunning { self.session.startRunning() }
-            DispatchQueue.main.async { self.isRunning = true }
+            self.publishReadiness()
         }
     }
 
@@ -112,7 +125,7 @@ final class CaptureController: NSObject, ObservableObject, AVCapturePhotoCapture
         sessionQueue.async { [weak self] in
             guard let self else { return }
             if self.session.isRunning { self.session.stopRunning() }
-            DispatchQueue.main.async { self.isRunning = false }
+            DispatchQueue.main.async { self.isRunning = false; self.isReady = false }
         }
     }
 
@@ -123,6 +136,19 @@ final class CaptureController: NSObject, ObservableObject, AVCapturePhotoCapture
     }
 
     func startCapture() {
+        guard authorized, !isCapturing else { return }
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            if !self.session.isRunning { self.session.startRunning() }
+            let ready = self.session.isRunning && self.photoOutput.connection(with: .video)?.isActive == true
+            DispatchQueue.main.async {
+                if ready { self.beginCapture() }
+                else { self.statusMessage = "Camera is starting. Wait a second and tap again."; self.startSession() }
+            }
+        }
+    }
+
+    private func beginCapture() {
         guard authorized, !isCapturing else { return }
         justFinished = false
         let target = mode.target
@@ -166,12 +192,23 @@ final class CaptureController: NSObject, ObservableObject, AVCapturePhotoCapture
     }
 
     private func capturePhoto() {
-        guard authorized, configured else { return }
+        guard authorized else { return }
         awaitingPhoto = true
-        photoQueue.async { [weak self] in
+        sessionQueue.async { [weak self] in
             guard let self else { return }
+            if !self.session.isRunning { self.session.startRunning() }
+            guard self.session.isRunning,
+                  let connection = self.photoOutput.connection(with: .video),
+                  connection.isActive, connection.isEnabled else {
+                DispatchQueue.main.async { [weak self] in
+                    self?.awaitingPhoto = false
+                    self?.statusMessage = "Camera not ready yet. Hold still a moment."
+                }
+                return
+            }
             let settings = AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.jpeg])
-            settings.photoQualityPrioritization = .quality
+            // Default max prioritization is lower; .balanced is always permitted once max is .quality.
+            settings.photoQualityPrioritization = .balanced
             self.photoOutput.capturePhoto(with: settings, delegate: self)
         }
     }

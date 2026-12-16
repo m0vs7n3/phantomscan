@@ -56,8 +56,8 @@ struct CaptureScreen: View {
             }
             Spacer()
             HStack(spacing: 6) {
-                Circle().fill(cam.isCapturing ? PS.orange : Color(hex: 0x4ADE80)).frame(width: 7, height: 7)
-                Text(cam.isCapturing ? "CAPTURING" : "CAMERA READY")
+                Circle().fill(cam.isCapturing ? PS.orange : (cam.isReady ? Color(hex: 0x4ADE80) : Color(hex: 0xF5A524))).frame(width: 7, height: 7)
+                Text(cam.isCapturing ? "CAPTURING" : (cam.isReady ? "CAMERA READY" : "STARTING CAMERA"))
                     .font(.system(size: 9.5, weight: .bold, design: .monospaced))
                     .foregroundStyle(PS.paper)
                     .tracking(0.8)
