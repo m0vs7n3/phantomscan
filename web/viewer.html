@@ -79,6 +79,7 @@
         <button data-src="./models/rock_full.glb" data-label="REAL PHOTO SET · ROCK · 36 PHOTOS · FULL">ROCK 36 · FULL</button>
         <button data-src="./models/rock24_medium.glb" data-label="REAL PHOTO SET · ROCK · 24 PHOTOS · MEDIUM">ROCK 24</button>
         <button data-src="./models/rock12_medium.glb" data-label="REAL PHOTO SET · ROCK · 12 PHOTOS · MEDIUM">ROCK 12</button>
+        <button data-src="./models/dice_medium.glb" data-label="CC-BY PHOTO SET · DICE · 32 PHOTOS · MEDIUM">DICE 32</button>
         <label class="filebtn">OPEN .GLB<input id="file" type="file" accept=".glb,.gltf" class="hidden"></label>
       </div>
       <div class="modelpick">
@@ -92,7 +93,7 @@
   <main>
     <div class="topbar"><span>INTERACTIVE 3D VIEWPORT</span><span id="toplabel">MODEL / ROCK_MEDIUM.GLB</span></div>
     <div class="overlay" id="overlay">LOADING MODEL…</div>
-    <model-viewer id="mv" src="./models/rock_medium.glb" camera-controls auto-rotate interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.8" exposure="1.05" environment-image="neutral" camera-orbit="35deg 68deg 105%" field-of-view="32deg" min-camera-orbit="auto 15deg 40%" max-camera-orbit="auto 100deg 220%" interpolation-decay="120" rotation-per-second="14deg"></model-viewer>
+    <model-viewer id="mv" src="./models/rock_medium.glb" camera-controls auto-rotate interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.8" exposure="1.05" environment-image="neutral" camera-orbit="35deg 68deg 128%" field-of-view="32deg" min-camera-orbit="auto 15deg 40%" max-camera-orbit="auto 100deg 220%" interpolation-decay="120" rotation-per-second="14deg"></model-viewer>
     <div class="drag-hint">DRAG · ORBIT &nbsp;·&nbsp; SCROLL · ZOOM &nbsp;·&nbsp; SHIFT+DRAG · PAN</div>
     <div class="bottombar"><span><i class="dot"></i>LIVE WEBGL · NO CLOUD</span><span>PHANTOMSCAN 3D · MUROD OLIMJONOV 230782</span></div>
   </main>
@@ -141,7 +142,7 @@ mv.addEventListener('load', ()=>{ overlay.classList.add('hidden'); });
 mv.addEventListener('error', ()=>{ overlay.textContent='COULD NOT LOAD MODEL — SERVE THIS FOLDER OVER HTTP (model-viewer needs fetch).'; });
 $('rotate').onclick = ()=>{ const on = mv.hasAttribute('auto-rotate'); if(on) mv.removeAttribute('auto-rotate'); else mv.setAttribute('auto-rotate',''); $('rotate').classList.toggle('on', !on); };
 $('wire').onclick = ()=>{ const on = mv.hasAttribute('wireframe'); if(on) mv.removeAttribute('wireframe'); else mv.setAttribute('wireframe',''); $('wire').classList.toggle('on', !on); };
-$('reset').onclick = ()=>{ mv.cameraOrbit='35deg 68deg 105%'; mv.fieldOfView='32deg'; mv.jumpCameraToGoal && mv.jumpCameraToGoal(); };
+$('reset').onclick = ()=>{ mv.cameraOrbit='35deg 68deg 128%'; mv.fieldOfView='32deg'; mv.jumpCameraToGoal && mv.jumpCameraToGoal(); };
 document.querySelectorAll('#pick button').forEach(btn=>{ btn.onclick=()=>{ document.querySelectorAll('#pick button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); loadModel(btn.dataset.src, btn.dataset.label); $('wire').classList.remove('on'); mv.removeAttribute('wireframe'); }; });
 $('file').onchange = (e)=>{ const f=e.target.files[0]; if(!f) return; const url=URL.createObjectURL(f); document.querySelectorAll('#pick button').forEach(b=>b.classList.remove('on')); loadModel(url, 'IMPORTED · '+f.name.toUpperCase(), true); };
 // Initial stats load for default model

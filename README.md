@@ -98,6 +98,10 @@ In the app: **Scan** tab → choose OBJECT (36 photos, 0.68 s apart) or ROOM (48
 - **Depth-free JPEG** (what a non-LiDAR iPhone app produces) preserves shape (0.58% Chamfer) but has arbitrary absolute scale: bbox 0.428 × 0.258 × 0.163 vs metric 0.220 × 0.133 × 0.085 (1.94× too large). One measured length (0.220 m) rescales the GLB to 0.220 × 0.133 × 0.084 m.
 - The Rock36 HEICs come from an iPhone 12 Pro Max and carry embedded depth, which is why the reference model is metric. Our non-LiDAR phone captures JPEGs with no depth, so metric scale needs the optional measured-length argument.
 
+## Second real photo set (visual validation, not in the Rock36 table)
+
+To check that the pipeline is not rock-specific, `web/viewer.html` also ships **DICE 32**: 32 CC-BY photos of a painted dice from the *Photogrammetry Test Sets* collection (GitLab `photogrammetry-test-sets/dice-turntable-strong-lights-heavily-textured-w-watercolors`, CC-BY 4.0). It reconstructs in **64.5 s** at medium detail to **22.2 MB USDZ / 21.7 MB GLB, 50k triangles**, bbox 0.189 × 0.191 × 0.149 (arbitrary units: these photos have no depth, so the scale is not metric). It was reconstructed with the same `bin/phantommesh … medium` command and is shown as the **DICE 32** button in the viewer. It is a low-resolution photo set, so its texture is softer than Rock36; it is included as a second-object sanity check, not as an additional quantitative row.
+
 ## Repo map
 
 ```
