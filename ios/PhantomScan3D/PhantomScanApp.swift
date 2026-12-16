@@ -24,10 +24,28 @@ struct RootView: View {
         if ProcessInfo.processInfo.arguments.contains("-probe") {
             print("PS3D_PROBE PhotogrammetrySession.isSupported=\(PhotogrammetrySession.isSupported) model=\(UIDevice.current.model) ios=\(UIDevice.current.systemVersion)")
         }
+        if ProcessInfo.processInfo.arguments.contains("-fasttest") {
+            let folder = docs.appendingPathComponent("captures3d/testsession", isDirectory: true)
+            let t0 = Date()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                FastRecon.shared.reconstruct(folder: folder, sessionID: "testsession") { result in
+                    switch result {
+                    case .success(let name):
+                        let line = "success name=\(name) elapsed=\(FastRecon.shared.elapsed) wall=\(Date().timeIntervalSince(t0))\n"
+                        try? line.write(to: docs.appendingPathComponent("fasttest_result.txt"), atomically: true, encoding: .utf8)
+                        print("FASTRECON_TEST " + line)
+                    case .failure(let err):
+                        let line = "failure err=\(err)\n"
+                        try? line.write(to: docs.appendingPathComponent("fasttest_result.txt"), atomically: true, encoding: .utf8)
+                        print("FASTRECON_TEST " + line)
+                    }
+                }
+            }
+        }
     }
     var body: some View {
         TabView(selection: $tab) {
-            CaptureScreen()
+            CaptureScreen(active: tab == 0)
                 .tabItem { Label("Scan", systemImage: "camera.viewfinder") }
                 .tag(0)
             ModelsScreen()

@@ -1,8 +1,10 @@
 import SwiftUI
 
 struct CaptureScreen: View {
+    let active: Bool
     @StateObject private var cam = CaptureController()
     @ObservedObject private var recon = ReconClient.shared
+    @ObservedObject private var fast = FastRecon.shared
 
     var body: some View {
         ZStack {
@@ -33,12 +35,15 @@ struct CaptureScreen: View {
             }
         }
         .onAppear {
-            cam.requestPermission()
-            if cam.authorized { cam.startSession() }
+            if active { cam.requestPermission(); if cam.authorized { cam.startSession() } }
+        }
+        .onChange(of: active) { _, on in
+            if on { cam.requestPermission(); if cam.authorized { cam.startSession() } }
+            else { cam.stopSession() }
         }
         .onDisappear { cam.stopSession() }
         .onChange(of: cam.isCapturing) { _, capturing in
-            if capturing { recon.lastSavedName = nil; recon.error = nil }
+            if capturing { recon.lastSavedName = nil; recon.error = nil; fast.lastModelName = nil; fast.error = nil }
         }
     }
 
@@ -173,48 +178,56 @@ struct CaptureScreen: View {
     }
 
     private var savedView: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("\(cam.photoCount) overlapping photos are in Documents/captures3d/\(cam.lastSessionID). Tap RECONSTRUCT 3D to send them over local Wi-Fi to the Mac server and get a textured USDZ back on this phone.")
-                .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(PS.paper.opacity(0.82))
-                .lineSpacing(2)
-                .padding(.top, 6)
+        VStack(alignment: .leading, spacing: 9) {
+            Text("\(cam.photoCount) photos are in Documents/captures3d/\(cam.lastSessionID).")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(PS.paper.opacity(0.8))
+
+            if fast.isBusy {
+                HStack(spacing: 10) {
+                    ProgressView().tint(Color(hex: 0x4ADE80))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("FAST 3D · ON DEVICE")
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .foregroundStyle(Color(hex: 0x4ADE80))
+                        Text(fast.status.isEmpty ? "Running CoreML depth…" : fast.status)
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(PS.paper.opacity(0.8))
+                    }
+                }
+                .padding(.vertical, 4)
+            } else if let fname = fast.lastModelName {
+                Text(String(format: "ON-DEVICE 3D SAVED IN %.2f s · %@.scn", fast.elapsed, fname))
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(hex: 0x4ADE80))
+                    .lineLimit(2)
+            }
 
             if recon.isBusy {
                 HStack(spacing: 10) {
                     ProgressView().tint(PS.orange)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("RECONSTRUCTING ON MAC…")
+                        Text("HIGH-DETAIL ON MAC…")
                             .font(.system(size: 12, weight: .bold, design: .monospaced))
                             .foregroundStyle(PS.orange)
-                        Text(recon.status.isEmpty ? "This usually takes 60–120 seconds." : "\(recon.status) 60–120 s on the Mac.")
+                        Text(recon.status.isEmpty ? "Sending photos to the Mac server… 60–120 s." : "\(recon.status) 60–120 s on the Mac.")
                             .font(.system(size: 11.5, weight: .medium))
                             .foregroundStyle(PS.paper.opacity(0.8))
                     }
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, 4)
             } else if let saved = recon.lastSavedName, recon.error == nil {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("3D MODEL SAVED: \(saved).usdz")
-                        .font(.system(size: 12.5, weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color(hex: 0x4ADE80))
-                    Text("Open the Models tab and tap it to orbit the new model in 3D.")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(PS.paper.opacity(0.78))
-                    Button {
-                        NotificationCenter.default.post(name: .openModels, object: nil)
-                    } label: {
-                        Text("OPEN MODELS")
-                            .font(.system(size: 13, weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color(hex: 0x160A05))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Color(hex: 0x4ADE80))
-                    }
-                }
-                .padding(.vertical, 6)
+                Text("PHOTOGRAMMETRY MODEL SAVED: \(saved).usdz")
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(hex: 0x4ADE80))
+                    .lineLimit(2)
             }
 
+            if let err = fast.error {
+                Text("Fast 3D: \(err)")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(Color(hex: 0xFF8A80))
+            }
             if let err = recon.error {
                 Text(err)
                     .font(.system(size: 11.5, weight: .medium))
@@ -222,49 +235,76 @@ struct CaptureScreen: View {
                     .lineSpacing(2)
             }
 
-            if !recon.isBusy {
+            if fast.lastModelName != nil || recon.lastSavedName != nil {
+                Button {
+                    NotificationCenter.default.post(name: .openModels, object: nil)
+                } label: {
+                    Text("OPEN MODELS · ORBIT NEW 3D MODEL")
+                        .font(.system(size: 12.5, weight: .bold, design: .monospaced))
+                        .foregroundStyle(Color(hex: 0x160A05))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(Color(hex: 0x4ADE80))
+                }
+            }
+
+            if !fast.isBusy && !recon.isBusy {
+                Button {
+                    guard let folder = cam.lastFolder else { return }
+                    fast.reconstruct(folder: folder, sessionID: cam.lastSessionID) { _ in }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "bolt.fill")
+                        Text("FAST 3D · ON DEVICE · UNDER 10 s")
+                    }
+                    .font(.system(size: 13.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(hex: 0x160A05))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 15)
+                    .background(Color(hex: 0x4ADE80))
+                }
                 Button {
                     guard let folder = cam.lastFolder else { return }
                     recon.reconstruct(folder: folder, sessionID: cam.lastSessionID, fallbackName: "object_\(Int(Date().timeIntervalSince1970))", detail: "medium") { _ in }
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "cube.transparent")
-                        Text("RECONSTRUCT 3D  ·  BUILD USDZ")
+                        Text("HIGH-DETAIL · MAC PHOTOGRAMMETRY · ~90 s")
                     }
-                    .font(.system(size: 14, weight: .bold, design: .monospaced))
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundStyle(Color(hex: 0x160A05))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, 14)
                     .background(PS.orange)
                 }
             }
 
-            if !recon.isBusy {
+            if !fast.isBusy && !recon.isBusy {
                 HStack(spacing: 10) {
                     Button {
                         cam.discardLast()
-                        recon.lastSavedName = nil
-                        recon.error = nil
+                        recon.lastSavedName = nil; recon.error = nil
+                        fast.lastModelName = nil; fast.error = nil
                     } label: {
                         Text("DISCARD")
                             .font(.system(size: 12, weight: .bold, design: .monospaced))
                             .foregroundStyle(PS.paper.opacity(0.7))
-                            .frame(width: 104)
-                            .padding(.vertical, 14)
+                            .frame(width: 100)
+                            .padding(.vertical, 12)
                             .overlay(Rectangle().stroke(PS.paper.opacity(0.22), lineWidth: 1))
                     }
                     Button {
-                        recon.lastSavedName = nil
-                        recon.error = nil
+                        recon.lastSavedName = nil; recon.error = nil
+                        fast.lastModelName = nil; fast.error = nil
                         cam.justFinished = false
                         cam.photoCount = 0
                         cam.startCapture()
                     } label: {
                         Text("NEW CAPTURE")
-                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
                             .foregroundStyle(PS.paper)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
+                            .padding(.vertical, 12)
                             .background(Color(hex: 0x2A333D))
                             .overlay(Rectangle().stroke(PS.paper.opacity(0.22), lineWidth: 1))
                     }

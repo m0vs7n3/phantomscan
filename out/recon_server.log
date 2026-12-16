@@ -3,3 +3,9 @@
 03:14:55 run /Users/johan/projects/phantomscan/bin/phantommesh /var/folders/dp/vsw_8pg152j6ww871bjycdfh0000gn/T/phantomscan_recon_4tc8waet/images /Users/johan/projects/phantomscan/out/models/servertest.usdz medium unordered normal
 03:15:49 done rc=0 elapsed=54.0s out_exists=True
 03:15:49 returned 31591014 bytes for servertest.usdz
+03:17:23 request name=20261217-031642_object detail=medium images=27 bytes=67268133
+03:17:23 run /Users/johan/projects/phantomscan/bin/phantommesh /var/folders/dp/vsw_8pg152j6ww871bjycdfh0000gn/T/phantomscan_recon_cq9oursy/images /Users/johan/projects/phantomscan/out/models/20261217-031642_object.usdz medium unordered normal
+03:18:40 done rc=0 elapsed=77.4s out_exists=True
+03:19:25 request name=20261217-031642_object detail=medium images=27 bytes=67268133
+03:19:25 run /Users/johan/projects/phantomscan/bin/phantommesh /var/folders/dp/vsw_8pg152j6ww871bjycdfh0000gn/T/phantomscan_recon_k8i44ro_/images /Users/johan/projects/phantomscan/out/models/20261217-031642_object.usdz medium unordered normal
+03:20:48 done rc=0 elapsed=83.0s out_exists=True

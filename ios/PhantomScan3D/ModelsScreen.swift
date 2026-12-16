@@ -159,7 +159,7 @@ struct ModelsScreen: View {
                     .font(.system(size: 14, weight: .bold, design: .monospaced))
                     .foregroundStyle(PS.paper)
                     .lineLimit(1)
-                Text("USDZ · \(ByteCountFormatter.string(fromByteCount: m.bytes, countStyle: .file)) · \(m.date.formatted(date: .abbreviated, time: .shortened))")
+                Text("\(m.url.pathExtension.uppercased())\(m.url.pathExtension.lowercased() == "scn" ? " · FAST ON-DEVICE" : "") · \(ByteCountFormatter.string(fromByteCount: m.bytes, countStyle: .file)) · \(m.date.formatted(date: .abbreviated, time: .shortened))")
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(PS.paper.opacity(0.55))
                 Text("TAP TO VIEW IN 3D")
@@ -216,7 +216,7 @@ struct ModelsScreen: View {
         let dir = docs.appendingPathComponent("models", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let urls = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey])) ?? []
-        models = urls.filter { $0.pathExtension.lowercased() == "usdz" }.compactMap { url in
+        models = urls.filter { ["usdz", "scn"].contains($0.pathExtension.lowercased()) }.compactMap { url in
             let vals = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
             return ModelFile(url: url, name: url.lastPathComponent, bytes: Int64(vals?.fileSize ?? 0), date: vals?.contentModificationDate ?? Date())
         }.sorted { $0.date > $1.date }
@@ -253,7 +253,7 @@ struct ModelViewerScreen: View {
                             .font(.system(size: 12, weight: .bold, design: .monospaced))
                             .foregroundStyle(PS.paper)
                             .lineLimit(1)
-                        Text("USDZ · \(ByteCountFormatter.string(fromByteCount: model.bytes, countStyle: .file))")
+                        Text("\(model.url.pathExtension.uppercased()) · \(ByteCountFormatter.string(fromByteCount: model.bytes, countStyle: .file))")
                             .font(.system(size: 10, weight: .medium, design: .monospaced))
                             .foregroundStyle(PS.paper.opacity(0.55))
                     }
@@ -264,7 +264,7 @@ struct ModelViewerScreen: View {
                 HStack(spacing: 8) {
                     viewerButton(autoRotate ? "AUTO-ROTATE ON" : "AUTO-ROTATE OFF", active: autoRotate) { autoRotate.toggle() }
                     viewerButton(wireframe ? "WIREFRAME ON" : "WIREFRAME", active: wireframe) { wireframe.toggle() }
-                    viewerButton("AR QUICK LOOK", active: false) { quickLook = true }
+                    if model.url.pathExtension.lowercased() == "usdz" { viewerButton("AR QUICK LOOK", active: false) { quickLook = true } }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 10)
