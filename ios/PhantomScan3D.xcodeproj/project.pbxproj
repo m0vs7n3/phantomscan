@@ -11,19 +11,23 @@
 		88B7406A78F2F6375C02976F /* PhantomScanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECDB78DA344C807F13A09CA0 /* PhantomScanApp.swift */; };
 		97CAB497D254D45EFA097388 /* CaptureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D4663351FE1B2BC6CE911E /* CaptureController.swift */; };
 		9BE57378E493CA0C8A9559BB /* ModelsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFC70E1DE779601709352E82 /* ModelsScreen.swift */; };
+		A5470F5D15D6D459048BBB28 /* ARCaptureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2D3AF700C1F22DDA41AC7BA /* ARCaptureController.swift */; };
 		D42DC8E06966D6676A54CCAD /* FastRecon.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7C024D77395C5D9B141E0B2 /* FastRecon.swift */; };
 		D7900AF47CC26299A4A8507B /* ReconClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0378610EFCF322BEEF50E0D2 /* ReconClient.swift */; };
 		ED2792591458FEF2DEE2B29C /* DepthAnythingV2SmallF16.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 6546D1AFC5D911C85464CABD /* DepthAnythingV2SmallF16.mlpackage */; };
+		F7DA9964C3A51A64C06F4F59 /* MultiViewRecon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D51F28C403FF0B57444CD1D /* MultiViewRecon.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0378610EFCF322BEEF50E0D2 /* ReconClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReconClient.swift; sourceTree = "<group>"; };
 		6546D1AFC5D911C85464CABD /* DepthAnythingV2SmallF16.mlpackage */ = {isa = PBXFileReference; path = DepthAnythingV2SmallF16.mlpackage; sourceTree = "<group>"; };
 		669BA308FE06B26DAE191388 /* CaptureScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureScreen.swift; sourceTree = "<group>"; };
+		7D51F28C403FF0B57444CD1D /* MultiViewRecon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiViewRecon.swift; sourceTree = "<group>"; };
 		94D4663351FE1B2BC6CE911E /* CaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureController.swift; sourceTree = "<group>"; };
 		AFC70E1DE779601709352E82 /* ModelsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsScreen.swift; sourceTree = "<group>"; };
 		B1B510C0514D1889AA04D31B /* PhantomScan3D.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PhantomScan3D.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D72FA18873CF9EF12FA7728A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E2D3AF700C1F22DDA41AC7BA /* ARCaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARCaptureController.swift; sourceTree = "<group>"; };
 		E7C024D77395C5D9B141E0B2 /* FastRecon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastRecon.swift; sourceTree = "<group>"; };
 		ECDB78DA344C807F13A09CA0 /* PhantomScanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhantomScanApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -48,11 +52,13 @@
 		D5F9CC9E9BB28D509765D14B /* PhantomScan3D */ = {
 			isa = PBXGroup;
 			children = (
+				E2D3AF700C1F22DDA41AC7BA /* ARCaptureController.swift */,
 				94D4663351FE1B2BC6CE911E /* CaptureController.swift */,
 				669BA308FE06B26DAE191388 /* CaptureScreen.swift */,
 				E7C024D77395C5D9B141E0B2 /* FastRecon.swift */,
 				D72FA18873CF9EF12FA7728A /* Info.plist */,
 				AFC70E1DE779601709352E82 /* ModelsScreen.swift */,
+				7D51F28C403FF0B57444CD1D /* MultiViewRecon.swift */,
 				ECDB78DA344C807F13A09CA0 /* PhantomScanApp.swift */,
 				0378610EFCF322BEEF50E0D2 /* ReconClient.swift */,
 				670823FCCD07E4F886FF3ADF /* ML */,
@@ -127,11 +133,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A5470F5D15D6D459048BBB28 /* ARCaptureController.swift in Sources */,
 				97CAB497D254D45EFA097388 /* CaptureController.swift in Sources */,
 				58F6324F96BCA0A07C4C27D5 /* CaptureScreen.swift in Sources */,
 				ED2792591458FEF2DEE2B29C /* DepthAnythingV2SmallF16.mlpackage in Sources */,
 				D42DC8E06966D6676A54CCAD /* FastRecon.swift in Sources */,
 				9BE57378E493CA0C8A9559BB /* ModelsScreen.swift in Sources */,
+				F7DA9964C3A51A64C06F4F59 /* MultiViewRecon.swift in Sources */,
 				88B7406A78F2F6375C02976F /* PhantomScanApp.swift in Sources */,
 				D7900AF47CC26299A4A8507B /* ReconClient.swift in Sources */,
 			);

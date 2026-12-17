@@ -24,6 +24,20 @@ struct RootView: View {
         if ProcessInfo.processInfo.arguments.contains("-probe") {
             print("PS3D_PROBE PhotogrammetrySession.isSupported=\(PhotogrammetrySession.isSupported) model=\(UIDevice.current.model) ios=\(UIDevice.current.systemVersion)")
         }
+        if ProcessInfo.processInfo.arguments.contains("-fastmvtest") {
+            let folder = docs.appendingPathComponent("captures3d/testsession", isDirectory: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                MultiViewRecon.shared.reconstruct(folder: folder, sessionID: "testsession", maxFrames: 9, step: 10) { result in
+                    let line: String
+                    switch result {
+                    case .success(let name): line = "success name=\(name) elapsed=\(MultiViewRecon.shared.elapsed)\n"
+                    case .failure(let err): line = "failure err=\(err)\n"
+                    }
+                    try? line.write(to: docs.appendingPathComponent("fastmvtest_result.txt"), atomically: true, encoding: .utf8)
+                    print("FASTMVTEST " + line)
+                }
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-fasttest") {
             let folder = docs.appendingPathComponent("captures3d/testsession", isDirectory: true)
             let t0 = Date()

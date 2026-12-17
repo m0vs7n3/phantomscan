@@ -1,0 +1,69 @@
+{
+  "reference": "out/models/rock_medium.usdz (36-photo Apple Object Capture, medium detail)",
+  "object": "Rock36 real HEIC photo set",
+  "poses_source": "PhotogrammetrySession.Request.poses (Apple Object Capture camera poses + intrinsics)",
+  "pipeline": "Depth Anything V2 Small CoreML per frame + Vision foreground mask + ARKit/pose backprojection + 4 mm voxel fusion",
+  "runs": [
+    {
+      "frames": 9,
+      "points": 8510,
+      "runtime_s": 2.32,
+      "bbox_m_sorted": [
+        0.234,
+        0.174,
+        0.167
+      ],
+      "raw_chamfer_cm": 1.45,
+      "norm_chamfer_pct_diag": 3.73,
+      "outlier_pct_gt_5pct_diag": 40.3
+    },
+    {
+      "frames": 12,
+      "points": 10993,
+      "runtime_s": 2.91,
+      "bbox_m_sorted": [
+        0.234,
+        0.188,
+        0.173
+      ],
+      "raw_chamfer_cm": 1.48,
+      "norm_chamfer_pct_diag": 3.67,
+      "outlier_pct_gt_5pct_diag": 39.5
+    },
+    {
+      "frames": 24,
+      "points": 19123,
+      "runtime_s": 5.75,
+      "bbox_m_sorted": [
+        0.234,
+        0.212,
+        0.194
+      ],
+      "raw_chamfer_cm": 1.64,
+      "norm_chamfer_pct_diag": 3.84,
+      "outlier_pct_gt_5pct_diag": 41.2
+    },
+    {
+      "frames": 36,
+      "points": 24496,
+      "runtime_s": 8.51,
+      "bbox_m_sorted": [
+        0.234,
+        0.212,
+        0.194
+      ],
+      "raw_chamfer_cm": 1.56,
+      "norm_chamfer_pct_diag": 3.77,
+      "outlier_pct_gt_5pct_diag": 41.4
+    }
+  ],
+  "reference_bbox_m_sorted": [
+    0.22,
+    0.133,
+    0.084
+  ],
+  "apple_photogrammetry_norm_chamfer_pct_diag": 0.6,
+  "apple_photogrammetry_time_s": 80.7,
+  "simulator_9frames_elapsed_s": 9.18,
+  "mac_cli_9frames_elapsed_s": 2.32
+}

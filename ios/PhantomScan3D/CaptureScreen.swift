@@ -2,15 +2,16 @@ import SwiftUI
 
 struct CaptureScreen: View {
     let active: Bool
-    @StateObject private var cam = CaptureController()
+    @StateObject private var cam = ARCaptureController()
     @ObservedObject private var recon = ReconClient.shared
     @ObservedObject private var fast = FastRecon.shared
+    @ObservedObject private var mv = MultiViewRecon.shared
 
     var body: some View {
         ZStack {
             PS.night.ignoresSafeArea()
             if cam.authorized {
-                CameraPreviewView(session: cam.session).ignoresSafeArea()
+                ARKitPreviewView(session: cam.session).ignoresSafeArea()
             }
             LinearGradient(colors: [Color.black.opacity(0.72), Color.black.opacity(0.08), Color.black.opacity(0.55), Color.black.opacity(0.86)],
                            startPoint: .top, endPoint: .bottom)
@@ -35,15 +36,14 @@ struct CaptureScreen: View {
             }
         }
         .onAppear {
-            if active { cam.requestPermission(); if cam.authorized { cam.startSession() } }
+            if active { cam.startSession() }
         }
         .onChange(of: active) { _, on in
-            if on { cam.requestPermission(); if cam.authorized { cam.startSession() } }
-            else { cam.stopSession() }
+            if on { cam.startSession() } else { cam.stopSession() }
         }
         .onDisappear { cam.stopSession() }
         .onChange(of: cam.isCapturing) { _, capturing in
-            if capturing { recon.lastSavedName = nil; recon.error = nil; fast.lastModelName = nil; fast.error = nil }
+            if capturing { recon.lastSavedName = nil; recon.error = nil; fast.lastModelName = nil; fast.error = nil; mv.lastModelName = nil; mv.error = nil }
         }
     }
 
@@ -203,6 +203,26 @@ struct CaptureScreen: View {
                     .lineLimit(2)
             }
 
+            if mv.isBusy {
+                HStack(spacing: 10) {
+                    ProgressView().tint(Color(hex: 0x4ADE80))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("MULTI-VIEW 3D · ON DEVICE")
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .foregroundStyle(Color(hex: 0x4ADE80))
+                        Text(mv.status.isEmpty ? "Fusing ARKit poses + depth…" : mv.status)
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(PS.paper.opacity(0.8))
+                    }
+                }
+                .padding(.vertical, 4)
+            } else if let mname = mv.lastModelName {
+                Text(String(format: "MULTI-VIEW 3D SAVED IN %.2f s · %@.scn", mv.elapsed, mname))
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(hex: 0x4ADE80))
+                    .lineLimit(2)
+            }
+
             if recon.isBusy {
                 HStack(spacing: 10) {
                     ProgressView().tint(PS.orange)
@@ -223,6 +243,11 @@ struct CaptureScreen: View {
                     .lineLimit(2)
             }
 
+            if let err = mv.error {
+                Text("Multi-view: \(err)")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(Color(hex: 0xFF8A80))
+            }
             if let err = fast.error {
                 Text("Fast 3D: \(err)")
                     .font(.system(size: 11.5, weight: .medium))
@@ -235,7 +260,7 @@ struct CaptureScreen: View {
                     .lineSpacing(2)
             }
 
-            if fast.lastModelName != nil || recon.lastSavedName != nil {
+            if fast.lastModelName != nil || recon.lastSavedName != nil || mv.lastModelName != nil {
                 Button {
                     NotificationCenter.default.post(name: .openModels, object: nil)
                 } label: {
@@ -248,7 +273,21 @@ struct CaptureScreen: View {
                 }
             }
 
-            if !fast.isBusy && !recon.isBusy {
+            if !fast.isBusy && !recon.isBusy && !mv.isBusy {
+                Button {
+                    guard let folder = cam.lastFolder else { return }
+                    mv.reconstruct(folder: folder, sessionID: cam.lastSessionID, maxFrames: 9, step: 10) { _ in }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "cube.transparent.fill")
+                        Text("MULTI-VIEW 3D · ON DEVICE · UNDER 10 s")
+                    }
+                    .font(.system(size: 13.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(PS.paper)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 15)
+                    .background(Color(hex: 0x1C7C7A))
+                }
                 Button {
                     guard let folder = cam.lastFolder else { return }
                     fast.reconstruct(folder: folder, sessionID: cam.lastSessionID) { _ in }
@@ -279,12 +318,13 @@ struct CaptureScreen: View {
                 }
             }
 
-            if !fast.isBusy && !recon.isBusy {
+            if !fast.isBusy && !recon.isBusy && !mv.isBusy {
                 HStack(spacing: 10) {
                     Button {
                         cam.discardLast()
                         recon.lastSavedName = nil; recon.error = nil
                         fast.lastModelName = nil; fast.error = nil
+                        mv.lastModelName = nil; mv.error = nil
                     } label: {
                         Text("DISCARD")
                             .font(.system(size: 12, weight: .bold, design: .monospaced))
@@ -296,6 +336,7 @@ struct CaptureScreen: View {
                     Button {
                         recon.lastSavedName = nil; recon.error = nil
                         fast.lastModelName = nil; fast.error = nil
+                        mv.lastModelName = nil; mv.error = nil
                         cam.justFinished = false
                         cam.photoCount = 0
                         cam.startCapture()

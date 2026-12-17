@@ -36,3 +36,30 @@ Because Apple's on-device `PhotogrammetrySession` is **not supported** on the us
 ## Bottom line
 
 WeScan's exact result (3 cm accuracy from video without LiDAR, live on phone, at scale) depends on proprietary models trained on 235,355 laser-measured properties and, by their own footnote, has not been demonstrated on non-LiDAR phones. Recreating that accuracy in one night with public weights is not possible. What we did reproduce locally is the **speed feel**: 2.33 s on-device fast textured 3D cutout from a capture, plus the accurate Mac photogrammetry path when quality matters. Use both honestly in the defence.
+
+
+## Multi-view on-device fast path — benchmark (local, verified)
+
+Built after the first single-photo approximation failed the power/accuracy review:
+
+- `tools/multiview_cli.swift` (macOS harness, same algorithm as `ios/PhantomScan3D/MultiViewRecon.swift`):
+  real camera poses + intrinsics from Apple `PhotogrammetrySession.Request.poses` (extracted for all 36 Rock36 photos), per-frame Depth Anything V2 Small CoreML depth, Vision foreground mask, back-projection, 4 mm voxel fusion.
+- `ios/PhantomScan3D/ARCaptureController.swift`: capture is now ARKit VIO; every photo saves its camera transform + intrinsics to `poses.json` alongside `images/`. After capture the Scan tab shows **MULTI-VIEW 3D · ON DEVICE · UNDER 10 s** (9 evenly spaced frames, step 10), plus the single-photo FAST 3D and Mac HQ options.
+- `ios/PhantomScan3D/MultiViewRecon.swift`: runs the same fusion on-device with CoreML + Vision, saves `<session>_mv.scn` coloured voxel-point mesh to `Models`.
+
+### Measured results (Rock36, reference = `rock_medium.usdz`, 36-photo medium)
+
+| Frames | Runtime Mac CLI | Points | BBox sorted (m) | Raw Chamfer | Normalised Chamfer | Outliers >5% diag |
+|---:|---:|---:|---|---:|---:|---:|
+| 9 | 2.32 s | 8,510 | 0.234 × 0.174 × 0.167 | 1.45 cm | 3.73% diag | 40.3% |
+| 12 | 2.91 s | 10,993 | 0.234 × 0.188 × 0.173 | 1.48 cm | 3.67% diag | 39.5% |
+| 24 | 5.75 s | 19,123 | 0.234 × 0.212 × 0.194 | 1.64 cm | 3.84% diag | 41.2% |
+| 36 | 8.51 s | 24,496 | 0.234 × 0.212 × 0.194 | 1.56 cm | 3.77% diag | 41.4% |
+
+Reference bbox sorted 0.220 × 0.133 × 0.084 m. Apple photogrammetry baseline: 0.60% diag Chamfer at 80.7 s (24 photos).
+
+- **Speed**: Mac native CLI fuses **36 frames in 8.51 s** (under 10 s); 9 frames in 2.32 s.
+- **Simulator on-device path** (iPhone 18 Pro Simulator on Mac, CoreML + Vision-fallback + SceneKit point mesh): 9 frames = **9.18 s**, output `testsession_mv.scn` 186 KB; rendered in the in-app 3D viewer as a coloured point cloud.
+- **Accuracy**: raw Chamfer to the Apple reference is **~1.5 cm**; normalised shape error **3.7–3.8% of bbox diagonal** (vs 0.60% for Apple's 80 s photogrammetry). The cloud is inflated (bbox thicker than reference) and includes ~40% outlier voxels beyond 5% diagonal, mainly background fringe from per-frame depth scale. This is approximate multi-view geometry, not 3 mm metrology.
+- **Second object**: Dice32 (32 CC-BY photos, poses extracted the same way) fused 9 frames in 0.99 s, raw cloud, normalised Chamfer 6.67% diag against the dice medium reference.
+- **What this means vs weScan**: speed target met locally (under 10 s on-device fusion; 2.3 s for 9 frames native); accuracy is order 1.5 cm raw on a best-case textured rock vs WeScan's claimed 3 cm room accuracy (not verified by us), but our clouds are inflated/outlier-heavy and have not been measured in rooms or against laser tape. Do not claim 3 cm equivalence.
